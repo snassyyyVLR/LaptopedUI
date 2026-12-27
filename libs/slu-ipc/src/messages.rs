@@ -80,7 +80,7 @@ impl AppMessage {
 
 // ==============================================
 
-/// Seelen UI Service Actions
+/// LaptopedUI Service Actions
 #[allow(dead_code)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SvcAction {
@@ -124,7 +124,7 @@ pub enum SvcAction {
     StopShortcutRegistration,
     HideNativeTaskbar,
     RestoreNativeTaskbar,
-    /// Mirrors the Seelen UI wallpaper on the native desktop wallpaper, so system surfaces that
+    /// Mirrors the LaptopedUI wallpaper on the native desktop wallpaper, so system surfaces that
     /// show it (UAC prompt, lock/logon transitions, etc.) match what the user sees.
     /// `path: None` sets a black wallpaper. The user's original wallpaper is saved on the first
     /// call and restored by `RestoreNativeWallpaper` or when the service stops.

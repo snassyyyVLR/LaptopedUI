@@ -58,7 +58,7 @@ impl Window {
         self.0.handle()
     }
 
-    /// Identity that stays unique across Seelen restarts and reboots, unlike [`Window::handle`]
+    /// Identity that stays unique across LaptopedUI restarts and reboots, unlike [`Window::handle`]
     /// whose value can be reused by the OS once the window is destroyed. Use it for persisted,
     /// async or security sensitive data; at runtime prefer the cheaper [`Window::handle`].
     ///
@@ -170,7 +170,7 @@ impl Window {
         self.0.is_focused()
     }
 
-    /// Ignores the desktop and Seelen UI widgets.
+    /// Ignores the desktop and LaptopedUI widgets.
     pub fn is_fullscreen(&self) -> bool {
         self.0.is_fullscreen()
     }
@@ -287,7 +287,7 @@ impl From<WindowHandle> for Window {
 /// stored by older versions) can't be validated and are trusted.
 ///
 /// There is no infallible conversion on purpose: for a trusted identity of a live window (e.g. one
-/// tracked by Seelen) use its handle instead, `Window::from(identity.hwnd)`.
+/// tracked by LaptopedUI) use its handle instead, `Window::from(identity.hwnd)`.
 impl TryFrom<&WindowIdentity> for Window {
     type Error = crate::error::AppError;
 

@@ -315,7 +315,7 @@ impl NativeWindow {
         }
     }
 
-    /// Cloaked by a Seelen buffered animation (transient), not by the app or the shell.
+    /// Cloaked by a LaptopedUI buffered animation (transient), not by the app or the shell.
     fn is_cloaked_by_seelen(&self) -> bool {
         WindowsApi::has_prop(self.0, "SluCloaked")
     }

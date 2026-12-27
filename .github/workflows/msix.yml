@@ -41,7 +41,7 @@ jobs:
         with:
           store-id: 9P67C2D4T9FB
           token: ${{ secrets.GITHUB_TOKEN }}
-          asset-name-pattern: Seelen.UI_{version}_{arch}
+          asset-name-pattern: LaptopedUI.UI_{version}_{arch}
 
   msix-to-winget:
     name: MSIX to Winget
@@ -63,7 +63,7 @@ jobs:
 
       - uses: vedantmgoyal9/winget-releaser@main
         with:
-          identifier: Seelen.SeelenUI
+          identifier: LaptopedUI.SeelenUI
           version: ${{ steps.get-version.outputs.version }}
           release-tag: ${{ steps.get-version.outputs.release-tag }}
           installers-regex: '\.msix$'

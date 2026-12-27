@@ -1,13 +1,13 @@
 //! In-process guard for Windows' native taskbar (`Shell_TrayWnd` and `Shell_SecondaryTrayWnd`),
 //! running inside `explorer.exe`.
 //!
-//! When Seelen UI hides the native taskbar, Windows keeps it in auto-hide mode so the work area is
+//! When LaptopedUI hides the native taskbar, Windows keeps it in auto-hide mode so the work area is
 //! freed, which still allows Explorer to show the taskbar on bottom-edge hover or window alerts.
 //! Subclassing the taskbar windows lets us clear `SWP_SHOWWINDOW` (and enforce `SWP_HIDEWINDOW`)
 //! inside `WM_WINDOWPOSCHANGING` before the taskbar ever becomes visible.
 //!
-//! Safety: the guard tracks Seelen UI's process handle (`PROCESS_SYNCHRONIZE`) and automatically
-//! detaches itself on the very next `WM_WINDOWPOSCHANGING` if Seelen exits or crashes, so the
+//! Safety: the guard tracks LaptopedUI's process handle (`PROCESS_SYNCHRONIZE`) and automatically
+//! detaches itself on the very next `WM_WINDOWPOSCHANGING` if LaptopedUI exits or crashes, so the
 //! native taskbar can never remain stuck hidden.
 
 use std::{
@@ -49,13 +49,13 @@ const SUBCLASS_ID: usize = 0x5EE1_0C02;
 const TASKBAR_CLASSES: [&str; 2] = ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
 thread_local! {
-    /// Handle (`PROCESS_SYNCHRONIZE`) to the Seelen UI process that attached each taskbar window.
+    /// Handle (`PROCESS_SYNCHRONIZE`) to the LaptopedUI process that attached each taskbar window.
     static OWNERS: RefCell<HashMap<isize, Owned<HANDLE>>> = RefCell::new(HashMap::new());
     /// Re-entrancy guard around `hide_now` so a follow-up hide cannot recurse.
     static IN_HIDE: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Hook procedure installed by Seelen UI on the native taskbar threads.
+/// Hook procedure installed by LaptopedUI on the native taskbar threads.
 ///
 /// # Safety
 /// Called by Windows as a `WH_CALLWNDPROC` hook procedure.
@@ -155,7 +155,7 @@ fn take_over(hwnd: HWND) {
 }
 
 /// Keeps this DLL loaded in `explorer.exe` for the rest of its life so the subclass proc never
-/// points to unloaded code if Seelen UI exits.
+/// points to unloaded code if LaptopedUI exits.
 fn pin_this_module() {
     static PINNED: OnceLock<()> = OnceLock::new();
     PINNED.get_or_init(|| unsafe {

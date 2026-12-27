@@ -52,7 +52,7 @@ const DETACH_RETRY_DELAY: Duration = Duration::from_millis(300);
 
 static GUARD_TX: OnceLock<mpsc::Sender<GuardCommand>> = OnceLock::new();
 
-/// The component loaded in Seelen (for hooking) and the hooked taskbar threads.
+/// The component loaded in LaptopedUI (for hooking) and the hooked taskbar threads.
 struct Injection {
     /// Dropped first: unhooking before the module is freed and the DLL file lock released.
     threads: HashMap<u32, HookedThread>,

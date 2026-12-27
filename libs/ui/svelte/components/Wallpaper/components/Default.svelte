@@ -1,7 +1,7 @@
 <script lang="ts"></script>
 
 <!--
-  Default wallpaper (Seelen UI 2027) — fluid "flux".
+  Default wallpaper (LaptopedUI 2027) — fluid "flux".
   Reference: https://www.fffuel.co/ffflux/
 
   Fully dynamic: the gradient stops derive from the user's Windows accent

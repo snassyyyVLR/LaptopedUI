@@ -1,4 +1,4 @@
-//! Native taskbar: hidden while Seelen UI replaces it, restored when it no longer does.
+//! Native taskbar: hidden while LaptopedUI replaces it, restored when it no longer does.
 
 mod application;
 mod domain;

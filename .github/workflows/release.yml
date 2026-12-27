@@ -53,7 +53,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               tag_name: `v${version}`,
-              name: `Seelen UI v${version}`,
+              name: `LaptopedUI v${version}`,
               body: releaseNotes,
               generate_release_notes: true,
               draft: true,
@@ -193,8 +193,8 @@ jobs:
           $arch = "${{ matrix.target }}".Contains("aarch64") ? "arm64" : "x64"
           $version = "${{ needs.get-version.outputs.version }}"
           $bundlePath = "target/${{ matrix.target }}/release/bundle/nsis"
-          $setupFile = "$bundlePath/Seelen UI_${version}_${arch}-setup.exe"
-          $tempFile = "$bundlePath/Seelen UI_${version}_${arch}-setup_temp.exe"
+          $setupFile = "$bundlePath/LaptopedUI_${version}_${arch}-setup.exe"
+          $tempFile = "$bundlePath/LaptopedUI_${version}_${arch}-setup_temp.exe"
 
           if (Test-Path $setupFile) {
             Move-Item -Path $setupFile -Destination $tempFile
@@ -233,9 +233,9 @@ jobs:
           $arch = "${{ matrix.target }}".Contains("aarch64") ? "arm64" : "x64"
           $version = "${{ needs.get-version.outputs.version }}"
           $bundlePath = "target/${{ matrix.target }}/release/bundle/nsis"
-          $tempFile = "$bundlePath/Seelen UI_${version}_${arch}-setup_temp.exe"
-          $normalFile = "$bundlePath/Seelen UI_${version}_${arch}-setup.exe"
-          $fixedFile = "$bundlePath/Seelen UI_${version}_${arch}-setup-fixed.exe"
+          $tempFile = "$bundlePath/LaptopedUI_${version}_${arch}-setup_temp.exe"
+          $normalFile = "$bundlePath/LaptopedUI_${version}_${arch}-setup.exe"
+          $fixedFile = "$bundlePath/LaptopedUI_${version}_${arch}-setup-fixed.exe"
 
           Write-Output "Checking files in $bundlePath"
           Get-ChildItem -Path $bundlePath -Filter "*.exe" | ForEach-Object { Write-Output "  Found: $($_.Name)" }
@@ -316,8 +316,8 @@ jobs:
           echo "Existing signatures removed"
 
           VERSION="${{ needs.get-version.outputs.version }}"
-          PATH1="bundles/nsis/Seelen UI_${VERSION}_arm64-setup.exe"
-          PATH2="bundles/nsis/Seelen UI_${VERSION}_x64-setup.exe"
+          PATH1="bundles/nsis/LaptopedUI_${VERSION}_arm64-setup.exe"
+          PATH2="bundles/nsis/LaptopedUI_${VERSION}_x64-setup.exe"
 
           echo "Signing ${PATH1}..."
           tauri signer sign --verbose "$PATH1"

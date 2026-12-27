@@ -6,7 +6,7 @@ use crate::{
     utils::search_resource_entrypoint,
 };
 
-/// A calendar event (e.g. a holiday) that bundles a festive look for Seelen UI.
+/// A calendar event (e.g. a holiday) that bundles a festive look for LaptopedUI.
 ///
 /// Events are loaded from a folder with a `metadata.yml` entrypoint. The
 /// extended-YAML processor resolves the nested resources, so the document

@@ -35,7 +35,7 @@
     "createUpdaterArtifacts": false,
     "publisher": "Laptoped",
     "category": "Utility",
-    "copyright": "Copyright © 2024-2026 Laptoped (fork of Seelen UI, AGPL-3.0)",
+    "copyright": "Copyright © 2024-2026 Laptoped (fork of LaptopedUI, AGPL-3.0)",
     "shortDescription": "LaptopedUI",
     "longDescription": "LaptopedUI — customizable Windows desktop shell with native LaptopedWM window management",
     "licenseFile": "../LICENSE",
@@ -91,7 +91,7 @@
           ".slu"
         ],
         "name": "seelen-ui.file",
-        "description": "Seelen UI File",
+        "description": "LaptopedUI File",
         "mimeType": "text/plain",
         "role": "Viewer"
       }

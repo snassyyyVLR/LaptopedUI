@@ -222,8 +222,8 @@ jobs:
           echo "Existing signatures removed"
 
           VERSION=${{ needs.update-tag.outputs.version }}
-          PATH1="bundles/nsis/Seelen UI_${VERSION}_arm64-setup.exe"
-          PATH2="bundles/nsis/Seelen UI_${VERSION}_x64-setup.exe"
+          PATH1="bundles/nsis/LaptopedUI_${VERSION}_arm64-setup.exe"
+          PATH2="bundles/nsis/LaptopedUI_${VERSION}_x64-setup.exe"
 
           echo "Signing ${PATH1}..."
           tauri signer sign --verbose "$PATH1"

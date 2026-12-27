@@ -8,7 +8,7 @@ cancel: Cancelar
 done: Concluída
 elevated:
   description: >-
-    O Seelen UI está a ser executado com privilégios de administrador.
+    O LaptopedUI está a ser executado com privilégios de administrador.
 
     Isto não acrescenta nem melhora nenhum recurso e pode representar um risco
     de segurança.
@@ -20,7 +20,7 @@ resource:
   added: Um novo recurso foi adicionado
   download_failed_body: >-
     Algo deu errado ao baixar o recurso, informe -o à equipe de desenvolvedores
-    da Seelen.
+    da LaptopedUI.
   download_failed_title: Download de recursos falhou
   downloading: Download de ativos ...
   downloading_body: Isso pode levar alguns segundos, por favor, não feche a janela.
@@ -39,20 +39,20 @@ runtime:
     Isso pode acontecer se os arquivos forem modificados, corrompidos ou se a
     instalação estiver incompleta.
 
-    Por motivos de segurança, o Seelen UI não pode continuar.
+    Por motivos de segurança, o LaptopedUI não pode continuar.
 
     Por favor, reinstale-o no site oficial.
   files_integrity_title: Alerta de segurança - Falha na verificação de integridade dos arquivos
   not_found: WebView2 Tempo de execução não encontrado
-  not_found_description: O SEELEN UI requer o tempo de execução do WebView2. Por favor, instale.
+  not_found_description: O LaptopedUI requer o tempo de execução do WebView2. Por favor, instale.
   outdated: WebView2 Tempo de execução desatualizado
   outdated_description: >-
-    O SEELEN UI requer WebView2 Runtime %{min_version} ou superior. Por favor,
+    O LaptopedUI requer WebView2 Runtime %{min_version} ou superior. Por favor,
     atualize -o.
 service:
-  not_running: Serviço de interface do usuário de Seelen não está sendo executado
+  not_running: Serviço de interface do usuário de LaptopedUI não está sendo executado
   not_running_description: >-
-    O Serviço Seelen UI (SLU-Service) é uma dependência/auxiliar para o
+    O Serviço LaptopedUI (SLU-Service) é uma dependência/auxiliar para o
     aplicativo funcionar corretamente.
   not_running_ok: Start Service
 shortcut:
@@ -73,7 +73,7 @@ widget_liveness:
 widget_permissions:
   perm_kill_processes: forçar o encerramento de aplicações
   perm_manage_app_windows: controlar as janelas de outras aplicações (focar, fechar, minimizar, mover)
-  perm_modify_configuration: modificar a configuração da UI do Seelen
+  perm_modify_configuration: modificar a configuração da UI do LaptopedUI
   perm_open_file: abrir ficheiros
   perm_run: executar programas
   request_description: |-

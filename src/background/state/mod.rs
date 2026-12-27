@@ -1,4 +1,4 @@
-//! Seelen UI user state: settings, per-widget items (toolbar, weg), performance mode and the
+//! LaptopedUI user state: settings, per-widget items (toolbar, weg), performance mode and the
 //! watcher of the user resources folder.
 
 mod application;

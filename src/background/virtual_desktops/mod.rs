@@ -1,4 +1,4 @@
-//! Seelen UI workspaces (virtual desktops) per monitor. Fully OS-agnostic: windows and monitors are
+//! LaptopedUI workspaces (virtual desktops) per monitor. Fully OS-agnostic: windows and monitors are
 //! reached through `crate::platform`.
 
 mod application;

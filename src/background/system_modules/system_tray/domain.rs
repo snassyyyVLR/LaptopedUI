@@ -33,7 +33,7 @@ pub trait SystemTraySystem: Sized + Send + Sync {
     fn send_action(&self, session_id: &str, action: &SystrayIconAction) -> Result<()>;
 
     /// Pinned state and order the OS kept for the icons, in display order. Only read once,
-    /// to import them when Seelen has no settings stored yet.
+    /// to import them when LaptopedUI has no settings stored yet.
     fn legacy_icon_configs(&self) -> Result<Vec<TrayIconConfig>>;
 }
 
@@ -48,7 +48,7 @@ pub enum SystemTrayEvent {
     },
 }
 
-/// User settings of an icon, persisted by Seelen. The position of the config in the
+/// User settings of an icon, persisted by LaptopedUI. The position of the config in the
 /// stored list is the position of the icon.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -59,7 +59,7 @@ pub struct TrayIconConfig {
     #[serde(default)]
     pub is_promoted: bool,
     /// Protocol version (`NIM_SETVERSION`) the icon negotiated with the shell last time.
-    /// Apps that ignore `TaskbarCreated` don't register their icons again when Seelen
+    /// Apps that ignore `TaskbarCreated` don't register their icons again when LaptopedUI
     /// restarts: they are only found again on their next `NIM_MODIFY`, which doesn't carry
     /// the version, so it is restored from here.
     pub version: Option<u32>,

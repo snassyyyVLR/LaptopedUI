@@ -110,7 +110,7 @@ try {
 
   // sign installer with local certificate (this is for testing only) store changes the cert in the windows store
   let out2 = execSync(
-    `"${signtool}" sign /fd SHA256 /f ".cert/Seelen.pfx" /p Seelen /tr http://time.certum.pl /td sha256 "${installer_msix_path}"`,
+    `"${signtool}" sign /fd SHA256 /f ".cert/Seelen.pfx" /p LaptopedUI /tr http://time.certum.pl /td sha256 "${installer_msix_path}"`,
   );
   console.info(out2.toString());
 } catch (error) {

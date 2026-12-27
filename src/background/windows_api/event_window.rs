@@ -61,7 +61,7 @@ impl BgWindowProc {
     /// will lock until the window is closed
     unsafe fn _create_background_window(done: &crossbeam_channel::Sender<()>) -> Result<()> {
         unsafe {
-            let title = WindowsString::from("Seelen UI Background Window");
+            let title = WindowsString::from("LaptopedUI Background Window");
             let class = WindowsString::from("SeelenBackgroundWindow");
 
             let h_module = WindowsApi::module_handle_w()?;
@@ -124,7 +124,7 @@ impl BgWindowProc {
             ChangeWindowMessageFilterEx(hwnd, WM_CLIPBOARDUPDATE, MSGFLT_ALLOW, None).log_error();
 
             // Explorer broadcasts TaskbarCreated when it restarts, and it normally runs
-            // unelevated even when Seelen is elevated, so UIPI must let it through.
+            // unelevated even when LaptopedUI is elevated, so UIPI must let it through.
             if *TASKBAR_CREATED != 0 {
                 ChangeWindowMessageFilterEx(hwnd, *TASKBAR_CREATED, MSGFLT_ALLOW, None).log_error();
             }

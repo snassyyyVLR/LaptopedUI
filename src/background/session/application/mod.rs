@@ -39,7 +39,7 @@ const WEBSITE_BASE_URL: &str = "https://staging.seelen.io";
 #[cfg(not(dev))]
 const WEBSITE_BASE_URL: &str = "https://seelen.io";
 
-/// Credential store resource identifier used for all Seelen auth tokens.
+/// Credential store resource identifier used for all LaptopedUI auth tokens.
 /// Dev and production builds use different keys so their sessions don't collide.
 #[cfg(dev)]
 const CREDENTIAL_RESOURCE: &str = "SeelenUI:auth:dev";
@@ -239,7 +239,7 @@ impl SessionManager {
 
     // ─── Public API ───────────────────────────────────────────────────────────
 
-    /// Opens the system browser to the Seelen website sign-in page. After the
+    /// Opens the system browser to the LaptopedUI website sign-in page. After the
     /// user authenticates, the website redirects back via the deep-link scheme
     /// and `handle_auth_callback` completes the flow.
     pub fn login() -> Result<()> {

@@ -196,7 +196,7 @@ impl TrayState {
 
     /// `NIM_MODIFY` / `NIM_SETVERSION`: patches a known icon. An unknown icon was added
     /// before the hook was installed (e.g. shell icons, or apps that ignore `TaskbarCreated`
-    /// when Seelen restarts), so it is added as on `NIM_ADD`, with the protocol version it
+    /// when LaptopedUI restarts), so it is added as on `NIM_ADD`, with the protocol version it
     /// negotiated last time, as `NIM_MODIFY` doesn't carry it.
     fn process_nim_update(&self, patch: &TrayIconPatch) -> Option<SystrayEvent> {
         let mut icon_data = IconEventData::from(patch.clone());
@@ -692,7 +692,7 @@ mod tests {
         let re_added = uuid::Uuid::from_u128(2);
         let (state, reported) = tray_state(&[(found_again, 4), (re_added, 3)]);
 
-        // added before Seelen started, only seen on its next `NIM_MODIFY`
+        // added before LaptopedUI started, only seen on its next `NIM_MODIFY`
         let event = state.process_event(modify(found_again));
         assert!(matches!(event, Some(SystrayEvent::IconAdd(_))));
         assert_eq!(version_of(event), Some(4));

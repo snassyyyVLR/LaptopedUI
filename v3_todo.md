@@ -190,7 +190,7 @@ Start with the small ones to validate the pattern:
   - Pending: the "native facade" modules (system_tray, radios, wifi, bluetooth, media_devices) still keep their state in
     the native layer: lift the OS-agnostic parts when a second OS is added.
   - Done: the interactive OS session flag lives in `platform::session::is_interactive()` (OS user session, not
-    `crate::session`, which is the Seelen UI one); the per-module `is_session_interactive` trait methods were removed.
+    `crate::session`, which is the LaptopedUI one); the per-module `is_session_interactive` trait methods were removed.
 
 ## Phase 2 — Rest of the main app (`src/background/`, outside `modules/`)
 

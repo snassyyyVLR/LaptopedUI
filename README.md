@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="src/static/icons/app/icon.svg" width="44" align="top" alt="Seelen UI Logo" />
+  <img src="src/static/icons/app/icon.svg" width="44" align="top" alt="LaptopedUI Logo" />
   LaptopedUI
 </h1>
 
@@ -22,7 +22,7 @@
 
 </div>
 
-<img src="./documentation/images/preview.png" width="100%" alt="Screenshot of Seelen UI desktop showing a customized desktop environment">
+<img src="./documentation/images/preview.png" width="100%" alt="Screenshot of LaptopedUI desktop showing a customized desktop environment">
 
 <table align="center">
   <tr>
@@ -31,8 +31,8 @@
         href="https://apps.microsoft.com/detail/Seelen%20UI/9p67c2d4t9fb?mode=full"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Download Seelen UI from Microsoft Store">
-        <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="100%" alt="Download Seelen UI from Microsoft Store">
+        aria-label="Download LaptopedUI from Microsoft Store">
+        <img src="https://get.microsoft.com/images/en-us%20dark.svg" width="100%" alt="Download LaptopedUI from Microsoft Store">
       </a>
     </td>
     <td align="center" width="33%">
@@ -40,8 +40,8 @@
         href="https://discord.seelen.io"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Join the Seelen UI Discord community">
-        <img src="./documentation/images/discord-alt.png" width="100%" alt="Join the Seelen UI Discord community">
+        aria-label="Join the LaptopedUI Discord community">
+        <img src="./documentation/images/discord-alt.png" width="100%" alt="Join the LaptopedUI Discord community">
       </a>
     </td>
     <td align="center" width="33%">
@@ -59,14 +59,14 @@
 
 ---
 
-## What is Seelen UI?
+## What is LaptopedUI?
 
-[Seelen UI](https://seelen.io/apps/seelen-ui) is a full desktop environment replacement for Windows — not a theme pack,
+[LaptopedUI](https://seelen.io/apps/seelen-ui) is a full desktop environment replacement for Windows — not a theme pack,
 not a skin, but a complete rethink of how your desktop looks and works. Every element you interact with daily — the
 taskbar, the dock, the app launcher, the window manager, the notification flyouts, the virtual desktops — can be
 replaced, restyled, and extended to exactly match your vision and workflow.
 
-Whether you want a minimal, distraction-free setup or a feature-rich power-user environment, Seelen UI gives you the
+Whether you want a minimal, distraction-free setup or a feature-rich power-user environment, LaptopedUI gives you the
 primitives to build it. With a CSS/JSON-based theming engine, a plugin widget system, and deep Windows integration, the
 only limit is your imagination.
 
@@ -76,16 +76,16 @@ only limit is your imagination.
 
 ### Themes & Visual Identity
 
-Make Windows look the way you always wanted. Seelen UI ships with a powerful theming engine that lets you craft or
+Make Windows look the way you always wanted. LaptopedUI ships with a powerful theming engine that lets you craft or
 install community themes covering every surface of the shell — colors, fonts, borders, animations, and more.
 
-![Seelen UI Custom Theme](./documentation/images/theme_preview.png)
+![LaptopedUI Custom Theme](./documentation/images/theme_preview.png)
 
 <br/>
 
 ### Dynamic Accent Color
 
-Set your accent color once and forget it. Seelen UI analyzes your wallpaper in real time and automatically derives a
+Set your accent color once and forget it. LaptopedUI analyzes your wallpaper in real time and automatically derives a
 harmonious accent color, keeping every shell element visually in sync with your background — no manual tweaking needed.
 
 <table>
@@ -103,10 +103,10 @@ harmonious accent color, keeping every shell element visually in sync with your 
 
 ### Tiling Window Manager
 
-Stop dragging windows. Seelen UI's tiling window manager automatically arranges your open applications into efficient,
+Stop dragging windows. LaptopedUI's tiling window manager automatically arranges your open applications into efficient,
 gap-controlled layouts. Resize, swap, and navigate entirely from the keyboard — your hands never leave the keys.
 
-![Seelen UI Tiling Window Manager](./documentation/images/twm_preview.png)
+![LaptopedUI Tiling Window Manager](./documentation/images/twm_preview.png)
 
 <br/>
 
@@ -115,7 +115,7 @@ gap-controlled layouts. Resize, swap, and navigate entirely from the keyboard �
 Bring information to your desktop without opening apps. Place clocks, system monitors, media controls, weather panels,
 and any custom widget directly on your wallpaper layer — fully theme-aware and always within sight.
 
-![Seelen UI Desktop Widgets](./documentation/images/desktop_widgets.png)
+![LaptopedUI Desktop Widgets](./documentation/images/desktop_widgets.png)
 
 <br/>
 
@@ -124,7 +124,7 @@ and any custom widget directly on your wallpaper layer — fully theme-aware and
 Launch anything instantly with a keyboard-driven launcher inspired by [Rofi](https://github.com/davatorium/rofi). Apps,
 files, shell commands, custom scripts — surfaced with fuzzy search in milliseconds.
 
-![Seelen UI App Launcher](./documentation/images/app_launcher_preview.png)
+![LaptopedUI App Launcher](./documentation/images/app_launcher_preview.png)
 
 <br/>
 
@@ -133,7 +133,7 @@ files, shell commands, custom scripts — surfaced with fuzzy search in millisec
 Control your music without switching windows. The integrated media module works with virtually every player and lets you
 play, pause, skip, and scrub from any context, always accessible in the toolbar or as a dedicated widget.
 
-![Seelen UI Media Module](./documentation/images/media_module_preview.png)
+![LaptopedUI Media Module](./documentation/images/media_module_preview.png)
 
 <br/>
 
@@ -142,7 +142,7 @@ play, pause, skip, and scrub from any context, always accessible in the toolbar 
 One unified place to configure everything. Themes, layouts, keybindings, widget positions, workspace rules, per-app
 overrides — all accessible through a clean, searchable settings interface with live preview.
 
-![Seelen UI Settings](./documentation/images/settings_preview.png)
+![LaptopedUI Settings](./documentation/images/settings_preview.png)
 
 ---
 
@@ -210,7 +210,7 @@ overrides — all accessible through a clean, searchable settings interface with
 ## Installation
 
 > [!CAUTION]
-> Seelen UI requires the WebView runtime to be installed. On Windows 11, it comes pre-installed with the system.
+> LaptopedUI requires the WebView runtime to be installed. On Windows 11, it comes pre-installed with the system.
 > However, on Windows 10, the WebView runtime is included with the `setup.exe` installer. Additionally, Microsoft Edge
 > is necessary to function correctly. Some users may have modified their system and removed Edge, so please ensure both
 > Edge and the WebView runtime are installed on your system.
@@ -230,7 +230,7 @@ release.
 ### Winget
 
 ```pwsh
-winget install --id Seelen.SeelenUI
+winget install --id LaptopedUI.SeelenUI
 ```
 
 Same signed `.msix` as the Store, installable from the terminal. Updates follow the same 1–3 business day review window
@@ -246,7 +246,7 @@ and Winget. The `.exe` installer also delivers in-app update notifications.
 
 ## Getting Started
 
-Once installed, open Seelen UI and the settings interface will guide you through the initial setup. Enable the
+Once installed, open LaptopedUI and the settings interface will guide you through the initial setup. Enable the
 components you want — toolbar, dock, tiling manager, widgets — and start customizing from there. The
 [official documentation](https://seelen.io/apps/seelen-ui) and the [Discord community](https://discord.seelen.io) are
 the best places to go deeper.
@@ -269,7 +269,7 @@ For inquiries and support, join us on [Discord](https://discord.seelen.io).
 
 ## Sponsors
 
-We're grateful for the support of our sponsors who help make Seelen UI possible.
+We're grateful for the support of our sponsors who help make LaptopedUI possible.
 
 |                                                                                                         Sponsor                                                                                                          | Description                                                                                                  |
 | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------- |
@@ -303,10 +303,10 @@ We're grateful for the support of our sponsors who help make Seelen UI possible.
        0&& .&&;``       `&: :&         &&&&&&0
           &"' &&&&&&&&   &"& &"&   &&&&&&&&0
             0&&&&&&&&&&&&&&&&&&&&&&&&&0
-               0&&&&&&&&&&&&&&&&&&&0         Seelen
+               0&&&&&&&&&&&&&&&&&&&0         LaptopedUI
                     0&&&&&&&&&0
 ```
 
-📌 **Official Website**: [https://seelen.io](https://seelen.io)
+📌 **Repository**: [https://github.com/snassyyyVLR/LaptopedUI](https://github.com/snassyyyVLR/LaptopedUI)
 
-Seelen Inc © 2026 - All rights reserved
+LaptopedUI fork © 2026 — based on Seelen UI by Seelen Inc (AGPL-3.0-or-later)

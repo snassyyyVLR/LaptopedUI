@@ -50,7 +50,7 @@ pub use win_explorer::*;
 pub use window_identity::*;
 pub use window_state::*;
 
-/// Describes how this running instance of Seelen UI was built, packaged and distributed. Resolved
+/// Describes how this running instance of LaptopedUI was built, packaged and distributed. Resolved
 /// at runtime (see the `get_installation_information` command) so widgets can gate behaviour per
 /// channel (e.g. hide the self-updater on Steam/MSStore, which update the app themselves).
 #[derive(Debug, Clone, Serialize)]
@@ -64,7 +64,7 @@ pub struct InstallInfo {
     pub is_dev: bool,
     /// Packaging format of the files currently on disk.
     pub bundled_using: BundleType,
-    /// Where the user obtained Seelen UI from.
+    /// Where the user obtained LaptopedUI from.
     pub distributed_by: DistributionChannel,
     /// The WebView2 runtime is a fixed version bundled with the app instead of the one installed on
     /// the system.
@@ -73,7 +73,7 @@ pub struct InstallInfo {
     pub webview_version: String,
 }
 
-/// Packaging format Seelen UI was bundled as. This is the physical shape of the files on disk, not
+/// Packaging format LaptopedUI was bundled as. This is the physical shape of the files on disk, not
 /// where they came from (that is [`DistributionChannel`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[cfg_attr(all(feature = "gen-binds", not(feature = "salvo")), derive(ts_rs::TS))]
@@ -87,7 +87,7 @@ pub enum BundleType {
     Portable,
 }
 
-/// Channel the user obtained Seelen UI from. Orthogonal to [`BundleType`]: e.g. Steam distributes a
+/// Channel the user obtained LaptopedUI from. Orthogonal to [`BundleType`]: e.g. Steam distributes a
 /// [`BundleType::Portable`] build, and the Microsoft Store a [`BundleType::Msix`] one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[cfg_attr(all(feature = "gen-binds", not(feature = "salvo")), derive(ts_rs::TS))]

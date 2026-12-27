@@ -14,7 +14,7 @@ fn main() {
     let sums_path = target_dir.join("SHA256SUMS");
     checksums.write(&sums_path).unwrap();
 
-    // LaptopedUI: the fork does not use Seelen's signed self-updater, so release builds without
+    // LaptopedUI: the fork does not use LaptopedUI's signed self-updater, so release builds without
     // a signing key in the environment are allowed (the checksum file is still written unsigned).
     let can_sign = std::env::var_os("TAURI_SIGNING_PRIVATE_KEY").is_some();
     if !cfg!(debug_assertions) && can_sign {

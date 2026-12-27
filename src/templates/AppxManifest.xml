@@ -13,15 +13,15 @@
   IgnorableNamespaces="uap uap3 uap5 uap7 uap10 desktop6 desktop7 rescap virtualization"
 >
   <Identity
-    Name="Seelen.SeelenUI"
+    Name="LaptopedUI.SeelenUI"
     Publisher="CN=7E60225C-94CB-4B2E-B17F-0159A11074CB"
     Version="{{version}}"
     ProcessorArchitecture="{{architecture}}"
   />
 
   <Properties>
-    <DisplayName>Seelen UI</DisplayName>
-    <PublisherDisplayName>Seelen</PublisherDisplayName>
+    <DisplayName>LaptopedUI</DisplayName>
+    <PublisherDisplayName>LaptopedUI</PublisherDisplayName>
     <Description>Fully Customizable Desktop Enviroment for Windows.</Description>
     <Logo>static\icons\app\256x256.png</Logo>
 
@@ -67,20 +67,20 @@
       EntryPoint="Windows.FullTrustApplication"
     >
       <uap3:VisualElements
-        DisplayName="Seelen UI"
+        DisplayName="LaptopedUI"
         Description="Fully Customizable Desktop Enviroment for Windows."
         Square150x150Logo="static\icons\app\128x128.png"
         Square44x44Logo="static\icons\app\48x48.png"
         BackgroundColor="transparent"
         AppListEntry="default"
-        VisualGroup="Seelen"
+        VisualGroup="LaptopedUI"
       ></uap3:VisualElements>
 
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="seelen-ui.file">
             <uap:Logo>static\icons\app\128x128.png</uap:Logo>
-            <uap:DisplayName>Seelen UI</uap:DisplayName>
+            <uap:DisplayName>LaptopedUI</uap:DisplayName>
             <uap:SupportedFileTypes>
               <uap:FileType>.slu</uap:FileType>
             </uap:SupportedFileTypes>
@@ -90,7 +90,7 @@
         <uap10:Extension Category="windows.protocol">
           <uap10:Protocol Name="seelen-ui.uri">
             <uap10:Logo>static\icons\app\128x128.png</uap10:Logo>
-            <uap10:DisplayName>Seelen UI</uap10:DisplayName>
+            <uap10:DisplayName>LaptopedUI</uap10:DisplayName>
           </uap10:Protocol>
         </uap10:Extension>
       </Extensions>
@@ -103,12 +103,12 @@
     >
       <uap3:VisualElements
         DisplayName="SLU Terminal Tools"
-        Description="Command-line client for Seelen UI"
+        Description="Command-line client for LaptopedUI"
         Square150x150Logo="static\icons\app\128x128.png"
         Square44x44Logo="static\icons\app\48x48.png"
         BackgroundColor="transparent"
         AppListEntry="default"
-        VisualGroup="Seelen"
+        VisualGroup="LaptopedUI"
       ></uap3:VisualElements>
 
       <Extensions>
@@ -127,12 +127,12 @@
     >
       <uap3:VisualElements
         DisplayName="SLU Service"
-        Description="Service Helper for Seelen UI"
+        Description="Service Helper for LaptopedUI"
         Square150x150Logo="static\icons\app\128x128.png"
         Square44x44Logo="static\icons\app\48x48.png"
         BackgroundColor="transparent"
         AppListEntry="default"
-        VisualGroup="Seelen"
+        VisualGroup="LaptopedUI"
       ></uap3:VisualElements>
 
       <Extensions>

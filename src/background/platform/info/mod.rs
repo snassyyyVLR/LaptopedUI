@@ -1,4 +1,4 @@
-//! Information about the OS and the way Seelen UI is installed/running on it.
+//! Information about the OS and the way LaptopedUI is installed/running on it.
 
 #[cfg(windows)]
 mod windows;
@@ -63,24 +63,24 @@ pub fn has_fixed_runtime() -> bool {
     imp::has_fixed_runtime()
 }
 
-/// Seelen UI is running inside an OS app package (Windows: APPX/MSIX).
+/// LaptopedUI is running inside an OS app package (Windows: APPX/MSIX).
 pub fn is_running_as_appx() -> bool {
     imp::is_running_as_appx()
 }
 
-/// Seelen UI was installed through an OS app package (Windows: MSIX), even if this process was
+/// LaptopedUI was installed through an OS app package (Windows: MSIX), even if this process was
 /// started outside of it.
 pub fn was_installed_using_msix() -> bool {
     imp::was_installed_using_msix()
 }
 
-/// Seelen UI was installed through the NSIS setup installer (its `uninstall.exe` sits next to the
+/// LaptopedUI was installed through the NSIS setup installer (its `uninstall.exe` sits next to the
 /// executable).
 pub fn was_installed_using_nsis() -> bool {
     imp::was_installed_using_nsis()
 }
 
-/// Seelen UI was distributed through Steam (the Steamworks redistributable, shipped only in the
+/// LaptopedUI was distributed through Steam (the Steamworks redistributable, shipped only in the
 /// Steam depot, sits next to the executable). OS-agnostic: just a file check next to the binary.
 pub fn is_steam_distribution() -> bool {
     static CACHE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();

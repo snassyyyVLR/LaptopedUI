@@ -334,7 +334,7 @@ slu_commands_declaration! {
         @fallible()
         unregister_app_bar(),
 
-    // Seelen Settings
+    // LaptopedUI Settings
     StateGetDefaultSettings =
         @fallible()
         state_get_default_settings() -> Settings,
@@ -719,7 +719,7 @@ slu_commands_declaration! {
         @fallible()
         trash_bin_empty(),
 
-    // Seelen Session
+    // LaptopedUI Session
     GetSeelenSession = get_seelen_session() -> Option<SeelenSession>,
     SeelenLogin =
         @fallible()

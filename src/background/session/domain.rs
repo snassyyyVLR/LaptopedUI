@@ -15,7 +15,7 @@ pub trait CredentialStore {
     fn delete(resource: &str, key: &str) -> Result<()>;
 }
 
-/// Full JWT payload from the Seelen auth service.
+/// Full JWT payload from the LaptopedUI auth service.
 /// Internal only — never serialized to the frontend.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]

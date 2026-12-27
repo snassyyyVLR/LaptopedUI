@@ -68,7 +68,7 @@ static RECONCILE_TX: OnceLock<mpsc::UnboundedSender<()>> = OnceLock::new();
 static EVENTS: OnceLock<Vec<LoadedEvent>> = OnceLock::new();
 
 /// Event key forced active (`slu event set <name>`), ignoring the date and the `season_events`
-/// toggle. In-memory only, so restarting Seelen UI returns to the normal date-based behavior.
+/// toggle. In-memory only, so restarting LaptopedUI returns to the normal date-based behavior.
 static FORCED_EVENT: LazyLock<ArcSwap<Option<String>>> =
     LazyLock::new(|| ArcSwap::from_pointee(None));
 

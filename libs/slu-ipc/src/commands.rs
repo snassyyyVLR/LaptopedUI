@@ -19,9 +19,9 @@ pub trait SluCliCommand {
 
 // ===== Top-level =====
 
-/// Seelen UI Command Line Interface
+/// LaptopedUI Command Line Interface
 #[derive(Debug, clap::Parser)]
-#[command(version, name = "Seelen UI")]
+#[command(version, name = "LaptopedUI")]
 pub struct AppCli {
     /// Prints some extra information on the console.
     #[arg(long, default_value_t)]
@@ -32,7 +32,7 @@ pub struct AppCli {
 
 #[derive(Debug, Serialize, Deserialize, clap::Subcommand)]
 pub enum AppCommand {
-    /// Opens the Seelen settings gui.
+    /// Opens the LaptopedUI settings gui.
     Settings,
     VirtualDesk(VirtualDesktopCli),
     Debugger(DebuggerCli),
@@ -47,9 +47,9 @@ pub enum AppCommand {
     Event(EventCli),
     /// Toggle the global shortcuts pause state
     ToggleShortcutsPause,
-    /// Gracefully closes Seelen UI.
+    /// Gracefully closes LaptopedUI.
     Quit,
-    /// Restarts Seelen UI.
+    /// Restarts LaptopedUI.
     Restart,
 }
 
@@ -93,7 +93,7 @@ pub struct ArtCli {
 
 // ===== Resource =====
 
-/// Manage the Seelen Resources.
+/// Manage the LaptopedUI Resources.
 #[derive(Debug, Serialize, Deserialize, clap::Args)]
 pub struct ResourceManagerCli {
     #[command(subcommand)]
@@ -120,7 +120,7 @@ pub enum ResourceSubCommand {
         kind: ClapResourceKind,
         path: PathBuf,
     },
-    /// Translates a resource text file to all the supported languages by Seelen UI
+    /// Translates a resource text file to all the supported languages by LaptopedUI
     /// this file should contain the source language key and value in order to be translated.
     ///
     /// Example:
@@ -179,7 +179,7 @@ impl From<ClapResourceKind> for ResourceKind {
 
 // ===== VirtualDesktop =====
 
-/// Manage the Seelen Window Manager.
+/// Manage the LaptopedUI Window Manager.
 #[derive(Debug, Serialize, Deserialize, clap::Args)]
 #[command(alias = "vd")]
 pub struct VirtualDesktopCli {
@@ -243,7 +243,7 @@ pub enum WidgetCommand {
 
 // ===== Popups =====
 
-/// Manage the Seelen Popups.
+/// Manage the LaptopedUI Popups.
 #[derive(Debug, Serialize, Deserialize, clap::Args)]
 pub struct PopupsCli {
     #[command(subcommand)]
@@ -272,7 +272,7 @@ pub enum PopupsCommand {
 
 // ===== Weg =====
 
-/// Seelen's dock commands
+/// LaptopedUI's dock commands
 #[derive(Debug, Serialize, Deserialize, clap::Args)]
 pub struct WegCli {
     #[command(subcommand)]
@@ -330,7 +330,7 @@ pub enum Axis {
     Right,
 }
 
-/// Manage the Seelen Window Manager.
+/// Manage the LaptopedUI Window Manager.
 #[derive(Debug, Serialize, Deserialize, clap::Args)]
 #[command(alias = "wm")]
 pub struct WindowManagerCli {
@@ -340,7 +340,7 @@ pub struct WindowManagerCli {
 
 #[derive(Debug, Clone, Serialize, Deserialize, clap::Subcommand)]
 pub enum WmCommand {
-    /// Toggles the Seelen Window Manager.
+    /// Toggles the LaptopedUI Window Manager.
     Toggle,
     /// Reserve space for a incoming window.
     Reserve {
@@ -423,7 +423,7 @@ pub enum WallpaperCommand {
 
 // ===== Seasonal events =====
 
-/// Manage Seelen UI seasonal events (e.g. Christmas).
+/// Manage LaptopedUI seasonal events (e.g. Christmas).
 #[derive(Debug, Serialize, Deserialize, clap::Args)]
 pub struct EventCli {
     #[command(subcommand)]
@@ -435,7 +435,7 @@ pub enum EventCommand {
     /// Force a seasonal event to be active, ignoring the current date (useful for dev testing).
     ///
     /// `name` is the event's folder name (e.g. `christmas`). Run `slu event clear` or restart
-    /// Seelen UI to return to the normal date-based behavior.
+    /// LaptopedUI to return to the normal date-based behavior.
     Set { name: String },
     /// Clear a forced seasonal event and return to the date-based behavior.
     Clear,

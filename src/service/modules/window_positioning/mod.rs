@@ -1,4 +1,4 @@
-//! Positioning of the windows of other apps on behalf of Seelen UI, which can't move elevated
+//! Positioning of the windows of other apps on behalf of LaptopedUI, which can't move elevated
 //! windows by itself.
 
 mod application;

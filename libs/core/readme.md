@@ -1,11 +1,11 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/eythaann/Seelen-UI/master/src/static/icons/app/icon.svg" width="44" align="top" alt="Seelen UI Logo" />
-  Seelen UI Library
+  <img src="https://raw.githubusercontent.com/eythaann/Seelen-UI/master/src/static/icons/app/icon.svg" width="44" align="top" alt="LaptopedUI Logo" />
+  LaptopedUI Library
 </h1>
 
-The **Seelen UI Library** is the core library for [Seelen UI](https://github.com/eythaann/seelen-ui), a highly
+The **LaptopedUI Library** is the core library for [LaptopedUI](https://github.com/eythaann/seelen-ui), a highly
 customizable desktop UI. This library provides the necessary tools and types to create and manage widgets, plugins, and
-themes for the Seelen UI application. It's a hybrid library with a Rust core and TypeScript bindings, designed for
+themes for the LaptopedUI application. It's a hybrid library with a Rust core and TypeScript bindings, designed for
 performance and type safety.
 
 ## Installation

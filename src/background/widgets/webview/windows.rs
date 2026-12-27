@@ -80,7 +80,7 @@ impl BarReservation {
     }
 }
 
-/// Workaround for microsoft/microsoft-ui-xaml#9990 (Seelen UI #2020).
+/// Workaround for microsoft/microsoft-ui-xaml#9990 (LaptopedUI #2020).
 ///
 /// Since Windows App SDK 1.6, creating a WinUI 3 window (`WinUIDesktopWin32WindowClass`, e.g.
 /// WhatsApp) corrupts the z-order of every always-on-top window of any process: they keep

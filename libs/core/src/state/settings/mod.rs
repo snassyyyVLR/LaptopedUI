@@ -385,7 +385,7 @@ impl Default for WindowManagerSettings {
     }
 }
 
-// ================= Seelen Wall ================
+// ================= LaptopedUI Wall ================
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(all(feature = "gen-binds", not(feature = "salvo")), derive(ts_rs::TS))]
@@ -441,7 +441,7 @@ impl Default for SeelenWallSettings {
     }
 }
 
-// ========================== Seelen Updates ==============================
+// ========================== LaptopedUI Updates ==============================
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(all(feature = "gen-binds", not(feature = "salvo")), derive(ts_rs::TS))]

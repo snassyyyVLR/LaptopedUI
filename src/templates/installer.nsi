@@ -1,4 +1,4 @@
-; Custom Seelen UI installer, forked from the Tauri NSIS template:
+; Custom LaptopedUI installer, forked from the Tauri NSIS template:
 ; https://github.com/tauri-apps/tauri/blob/dev/crates/tauri-bundler/src/bundle/windows/nsis/installer.nsi
 ; Last synced with upstream commit: bca4ca58da02f182ef00ef1165e40e400a3cd8dd (2026-09-15)
 ; Seelen-specific changes: install dir under ${MANUFACTURER}, dark colors, finish page (discord link +

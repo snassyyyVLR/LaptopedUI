@@ -32,7 +32,7 @@ pub fn print_initial_information() {
     let sys_locale = seelen_core::state::Settings::get_system_locale();
 
     log::info!(
-        "───────────────────── Starting Seelen UI v{version} ─────────────────────"
+        "───────────────────── Starting LaptopedUI v{version} ─────────────────────"
     );
 
     log::info!("Arguments        : {:?}", std::env::args().collect_vec());
@@ -72,7 +72,7 @@ pub fn warn_if_elevated(app: &tauri::AppHandle) {
     }
 }
 
-/// Another Seelen UI instance is already running in the current OS user session.
+/// Another LaptopedUI instance is already running in the current OS user session.
 pub fn is_already_running() -> bool {
     imp::is_already_running()
 }

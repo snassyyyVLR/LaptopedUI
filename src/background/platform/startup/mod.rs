@@ -1,4 +1,4 @@
-//! Startup entry used to launch the Seelen UI service on user logon.
+//! Startup entry used to launch the LaptopedUI service on user logon.
 //!
 //! Registering/unregistering the entry needs elevation, so it is done by the service itself
 //! (`SvcAction::SetStartup`); the app only reads it and uses it to launch the service.

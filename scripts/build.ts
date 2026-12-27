@@ -1,5 +1,5 @@
 // Main build orchestrator
-// This file coordinates the build process for Seelen UI applications
+// This file coordinates the build process for LaptopedUI applications
 
 import { parseArgs } from "./build/config.ts";
 import { extractIcons } from "./build/steps/icons.ts";

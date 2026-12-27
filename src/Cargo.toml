@@ -1,7 +1,7 @@
 [package]
 name = "seelen-ui"
 version = "2.9.0"
-description = "Seelen UI Background"
+description = "LaptopedUI Background"
 authors = ["eythaann"]
 license = "AGPL-3.0-or-later"
 repository = "https://github.com/eythaann/seelen-ui.git"

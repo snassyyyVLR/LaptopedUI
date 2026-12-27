@@ -32,7 +32,7 @@ pub trait NativeWallpaperSystem: Sized {
     fn set_wallpaper(&self, monitor: Option<&str>, wallpaper: &str) -> Result<()>;
 }
 
-/// Persisted while the native wallpaper is managed by Seelen UI.
+/// Persisted while the native wallpaper is managed by LaptopedUI.
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SavedState {
@@ -49,7 +49,7 @@ impl SavedState {
     }
 }
 
-/// The user's wallpaper configuration before Seelen UI changed it.
+/// The user's wallpaper configuration before LaptopedUI changed it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OriginalWallpaper {
@@ -78,7 +78,7 @@ pub fn paths_eq(a: &str, b: &str) -> bool {
     a.eq_ignore_ascii_case(b)
 }
 
-/// Files of Seelen UI (bundled or user resources, thumbnails, our black image) are never taken
+/// Files of LaptopedUI (bundled or user resources, thumbnails, our black image) are never taken
 /// as the user's own wallpaper, even if left by a previous session that didn't restore it.
 pub fn is_seelen_owned(wallpaper: &str) -> bool {
     let lower = wallpaper.to_lowercase();

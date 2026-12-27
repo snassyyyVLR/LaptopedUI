@@ -2,7 +2,7 @@
 
 Guidance for AI agents working in this repository.
 
-Seelen UI is a customizable Windows desktop environment built with:
+LaptopedUI is a customizable Windows desktop environment built with:
 
 - Rust + Tauri (backend)
 - TypeScript + React/Preact (frontend)
@@ -450,7 +450,7 @@ directly — never wrap it in a `use:action` helper.
 
 ## Creating Svelte Widgets (High-Level)
 
-Seelen UI supports standalone Svelte widgets. Prefer following existing widget patterns; do not invent new build
+LaptopedUI supports standalone Svelte widgets. Prefer following existing widget patterns; do not invent new build
 plumbing.
 
 Typical pieces:
@@ -521,8 +521,9 @@ pub enum Action {
   an interactive desktop (no `CreateWindowExW` fixtures, no `#[ignore]`d "interactive desktop" tests). Test only the
   pure logic (extract it from the OS calls if needed). Anything that needs the system GUI is verified manually by
   QA/testers: list those scenarios in the PR description instead of writing a test.
-- Runtime logs can be read directly (no need to ask the user for them): `%LOCALAPPDATA%\com.seelen.seelen-ui\logs\Seelen
-  UI.log` (service: `SLU Service.log` in the same folder; previous session in `*.log.bak`).
+- Runtime logs can be read directly (no need to ask the user for them):
+  `%LOCALAPPDATA%\com.seelen.seelen-ui\logs\LaptopedUI UI.log` (service: `SLU Service.log` in the same folder; previous
+  session in `*.log.bak`).
 
 ## Commits on External Contributors' PRs
 
@@ -555,7 +556,7 @@ The three external resource types and their required files:
 
 All resource IDs follow `@username/resource-name`.
 
-Dev workflow with the `slu` CLI (Seelen UI must be running):
+Dev workflow with the `slu` CLI (LaptopedUI must be running):
 
 ```bash
 slu resource load theme ./my-theme     # live-load without bundling

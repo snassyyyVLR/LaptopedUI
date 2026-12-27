@@ -6,10 +6,10 @@ use winreg::{
 
 use crate::error::Result;
 
-const REGISTRY_SUBKEY: &str = r"Software\Seelen UI\Analytics";
+const REGISTRY_SUBKEY: &str = r"Software\LaptopedUI\Analytics";
 const INSTALL_ID_VALUE: &str = "InstallId";
 
-/// Stored at `HKCU\Software\Seelen UI\Analytics` → `InstallId` (REG_SZ).
+/// Stored at `HKCU\Software\LaptopedUI\Analytics` → `InstallId` (REG_SZ).
 /// This key is NOT declared in the MSIX package manifest, so it survives
 /// across reinstalls and package updates.
 pub fn get_or_create() -> Result<Uuid> {

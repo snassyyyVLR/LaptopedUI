@@ -1,4 +1,4 @@
-//! Seelen UI account session (login, tokens, permissions). Not to be confused with
+//! LaptopedUI account session (login, tokens, permissions). Not to be confused with
 //! `crate::platform::session`, which is the OS user session.
 
 mod application;
@@ -57,7 +57,7 @@ impl crate::tauri_handlers::Handlers {
         maybe_redact_session(get_session_manager().lock().session.clone())
     }
 
-    /// Opens the system browser to the Seelen sign-in page. After the user
+    /// Opens the system browser to the LaptopedUI sign-in page. After the user
     /// authenticates, the website redirects back via the deep-link URI scheme and
     /// the session is established automatically. Tokens are stored exclusively in
     /// the OS credential store and never returned to the UI.

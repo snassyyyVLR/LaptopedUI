@@ -1,6 +1,6 @@
 //! Native desktop wallpaper mirroring.
 //!
-//! While Seelen UI renders its own wallpaper, the native one is replaced by a static version of it
+//! While LaptopedUI renders its own wallpaper, the native one is replaced by a static version of it
 //! (the image itself or a thumbnail, black otherwise), so system surfaces that show the native
 //! wallpaper (UAC prompt, session transitions, explorer restarts, etc.) match what the user sees.
 //! The user's original wallpaper is saved to disk before the first change and restored when the

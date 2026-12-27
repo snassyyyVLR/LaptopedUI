@@ -145,7 +145,7 @@ impl Drop for TrayHookLoader {
 }
 
 fn cache_tray_dll(dir: &Path, content: &[u8]) -> Result<PathBuf> {
-    // Explorer can keep a DLL mapped after Seelen exits. Give each version its
+    // Explorer can keep a DLL mapped after LaptopedUI exits. Give each version its
     // own path and reuse an intact copy without opening it for writing.
     let hash = slu_utils::checksums::calculate_sha256(content);
     let path = dir.join(format!("sluhk-{hash}.dll"));

@@ -191,7 +191,7 @@ impl VdManager {
     pub fn workspace_of(&self, window: &Window) -> Result<WorkspaceId> {
         Ok(self
             .get_workspace_of_window(window.handle())
-            .ok_or("This window is not binded to a seelen ui workspace")?)
+            .ok_or("This window is not binded to a LaptopedUI workspace")?)
     }
 
     pub fn get_monitor_of_workspace(&self, workspace_id: &WorkspaceId) -> Option<MonitorId> {

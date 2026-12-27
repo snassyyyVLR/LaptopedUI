@@ -1,5 +1,5 @@
 //! Mirrors the wallpaper of the primary monitor's active workspace on the native desktop wallpaper,
-//! so system surfaces that show it (UAC prompt, session transitions, etc.) match Seelen UI.
+//! so system surfaces that show it (UAC prompt, session transitions, etc.) match LaptopedUI.
 //! The service applies it and restores the user's own wallpaper when the app closes.
 
 use std::path::PathBuf;

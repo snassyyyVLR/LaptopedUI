@@ -1,10 +1,10 @@
 # LaptopedUI — fork notes, LaptopedWM integration and roadmap
 
 LaptopedUI is a fork of [Seelen UI](https://github.com/eythaann/seelen-ui) (v2.9.0, AGPL-3.0-or-later). It keeps
-Seelen's shell overlay (taskbar/dock, launcher, widgets, wallpapers) and adds:
+LaptopedUI's shell overlay (taskbar/dock, launcher, widgets, wallpapers) and adds:
 
 - a **LaptopedWM bridge** (named-pipe control channel + event stream) so the shell's Alt+Tab/overview is powered by
-  LaptopedWM instead of Seelen's built-in task switcher;
+  LaptopedWM instead of LaptopedUI's built-in task switcher;
 - **shader wallpapers** (static GLSL, rendered once per resize);
 - a **lock-key OSD** widget (replacement for the OEM KeyDetect overlay);
 - a roadmap for an optional **shell-replacement mode**.
@@ -17,7 +17,7 @@ Upstream is kept as the `upstream` git remote; all fork work lives on the `lapto
 | ------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------- |
 | Taskbar/dock, launcher, tray, widgets, wallpapers                         | LaptopedUI                              | overlay on top of stock `explorer.exe`                                           |
 | Lock-key OSD (Caps/Num/Scroll)                                            | LaptopedUI                              | non-focusable, click-through, top-left                                           |
-| Tiling inside the shell (Seelen window manager widget)                    | LaptopedUI                              | unchanged from upstream                                                          |
+| Tiling inside the shell (LaptopedUI window manager widget)                | LaptopedUI                              | unchanged from upstream                                                          |
 | Alt+Tab / Alt+Shift+Tab                                                   | LaptopedWM                              | WM's own low-level keyboard hook swallows the keys; the shell does not bind them |
 | Overview canvas (DWM thumbnails, promoted real window)                    | LaptopedWM                              | top-most, non-layered overlay window                                             |
 | Persisted shell shortcut Alt+Ctrl+Tab / Alt+Ctrl+Shift+Tab                | LaptopedUI triggers → LaptopedWM canvas | shell sends `cycle-overview`, commits on Alt release                             |
@@ -25,7 +25,7 @@ Upstream is kept as the `upstream` git remote; all fork work lives on the `lapto
 | Windows virtual desktops                                                  | Windows                                 | untouched; neither side cloaks/restores what Windows cloaked                     |
 
 The bridge is **optional**: when LaptopedWM is not running (pipe absent) the shell keeps working and `task-switcher
-select-next/previous-task` falls back to Seelen's built-in task switcher.
+select-next/previous-task` falls back to LaptopedUI's built-in task switcher.
 
 ## Control channel
 
@@ -104,9 +104,9 @@ Overlay mode stays the default. Shell replacement is an opt-in, reversible insta
    installer/uninstaller) sets `Shell` back to `explorer.exe`. Windows feature updates can rewrite the `Shell` value —
    ship a documented restore command and re-apply prompt.
 3. Shell duties LaptopedUI must cover when explorer is not the shell: desktop window/wallpaper host, `Shell_NotifyIcon`
-   tray, AppBar/work-area registration per monitor (Seelen already registers an AppBar for the toolbar when hide mode is
-   "never"), `SetShellWindow`, launcher (Seelen has one), on-demand `explorer.exe` launch for file browsing, and
-   UWP/Start/Search behaviour without explorer.
+   tray, AppBar/work-area registration per monitor (LaptopedUI already registers an AppBar for the toolbar when hide
+   mode is "never"), `SetShellWindow`, launcher (LaptopedUI has one), on-demand `explorer.exe` launch for file browsing,
+   and UWP/Start/Search behaviour without explorer.
 4. No-explorer caveat: `RegisterShellHookWindow` HSHELL broadcasts come from the shell; with explorer gone LaptopedWM
    relies on its `SetWinEventHook` fallback (already planned on the WM side).
 
@@ -117,7 +117,7 @@ value in overlay mode (no permanent system changes).
 
 | Scenario                                                  | Expected                                                                                  | Status                |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------- |
-| Stock taskbar hidden / Seelen toolbar shown               | LaptopedUI widgets float above stock shell, `Shell_TrayWnd` still alive                   | manual, pending       |
+| Stock taskbar hidden / LaptopedUI toolbar shown           | LaptopedUI widgets float above stock shell, `Shell_TrayWnd` still alive                   | manual, pending       |
 | LaptopedUI disabled/quit                                  | stock taskbar/desktop untouched, no hooks left                                            | manual, pending       |
 | Explorer restart (`taskkill /f /im explorer.exe` + start) | LaptopedWM re-enumerates; shell surfaces unaffected; AppBar re-registered                 | manual, pending       |
 | LaptopedWM not running                                    | shell works; Alt+Ctrl+Tab falls back to built-in switcher; status event `connected:false` | pending end-to-end    |

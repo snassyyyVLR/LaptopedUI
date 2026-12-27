@@ -1,4 +1,4 @@
-/// Seelen cloud session data exposed to the UI.
+/// LaptopedUI cloud session data exposed to the UI.
 /// Tokens are intentionally excluded — the background manages them exclusively.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(all(feature = "gen-binds", not(feature = "salvo")), derive(ts_rs::TS))]

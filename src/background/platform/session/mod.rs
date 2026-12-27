@@ -1,5 +1,5 @@
 //! State of the OS user session the app runs in (not to be confused with `crate::session`,
-//! which is the Seelen UI session).
+//! which is the LaptopedUI session).
 
 #[cfg(windows)]
 mod windows;

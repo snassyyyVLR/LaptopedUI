@@ -14,7 +14,7 @@ pub struct SysTrayIcon {
     /// its uid. Unlike the session id it survives sessions, and it is shared by every instance
     /// of a multi-instance app.
     ///
-    /// Identifies the icon settings stored by Seelen (pinned state and order), `None` when the
+    /// Identifies the icon settings stored by LaptopedUI (pinned state and order), `None` when the
     /// executable of the icon is unknown, in that case the icon can't be pinned nor sorted.
     #[serde(default)]
     pub key: Option<String>,
@@ -75,11 +75,11 @@ pub struct SysTrayIcon {
     pub is_visible: bool,
 
     /// Whether the icon is shown directly on the toolbar, otherwise it is only shown in
-    /// the tray popup. Stored by Seelen per `key`, always `false` for icons without key.
+    /// the tray popup. Stored by LaptopedUI per `key`, always `false` for icons without key.
     pub is_promoted: bool,
 
     /// Whether the icon is blinking to request attention. Apps blink their icon by
-    /// alternating it with a null `HICON` (shown empty by Explorer); Seelen keeps showing
+    /// alternating it with a null `HICON` (shown empty by Explorer); LaptopedUI keeps showing
     /// the last image instead and exposes the blink through this flag.
     #[serde(default)]
     pub is_blinking: bool,
