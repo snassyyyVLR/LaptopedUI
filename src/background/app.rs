@@ -95,6 +95,11 @@ impl SeelenUI {
         WIDGET_MANAGER.reconcile()?;
         SeelenWeg::listen_for_taskbar_changes();
         platform::start()?;
+
+        // LaptopedUI: start the LaptopedWM bridge subscription and the lock-keys watcher at
+        // startup, so pushed events reach the webviews without waiting for a first command call.
+        crate::system_modules::laptoped_wm::start();
+        crate::system_modules::lock_keys::start();
         crate::widgets::webview::start_z_order_guard();
         crate::widgets::webview::listen_for_shell_restart();
 

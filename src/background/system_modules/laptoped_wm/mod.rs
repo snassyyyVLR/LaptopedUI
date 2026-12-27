@@ -38,6 +38,11 @@ fn get_manager() -> &'static LaptopedWmManager {
     LaptopedWmManager::instance()
 }
 
+/// Starts the bridge (subscription connection + event fan-out) at app startup.
+pub fn start() {
+    let _ = get_manager();
+}
+
 fn current_status() -> LaptopedWmStatus {
     LaptopedWmManager::instance().status()
 }

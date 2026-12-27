@@ -23,6 +23,11 @@ fn get_manager() -> &'static LockKeysManager {
     LockKeysManager::instance()
 }
 
+/// Starts the lock-keys watcher at app startup.
+pub fn start() {
+    let _ = get_manager();
+}
+
 impl crate::tauri_handlers::Handlers {
     pub fn get_lock_keys() -> LockKeysState {
         get_manager().get_state()
