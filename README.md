@@ -1,7 +1,11 @@
 <h1 align="center">
   <img src="src/static/icons/app/icon.svg" width="44" align="top" alt="Seelen UI Logo" />
-  Seelen UI
+  LaptopedUI
 </h1>
+
+> **LaptopedUI** is a fork of [Seelen UI](https://github.com/eythaann/seelen-ui) (AGPL-3.0-or-later) that adds a native
+> LaptopedWM bridge for Alt+Tab/overview, static shader wallpapers and a lock-key OSD. Fork notes, the IPC contract and
+> the shell-replacement roadmap live in [documentation/laptopedui.md](documentation/laptopedui.md).
 
 <h2 align="center">
   Fully Customizable Desktop Environment for Windows

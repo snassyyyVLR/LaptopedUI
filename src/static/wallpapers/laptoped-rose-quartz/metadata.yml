@@ -1,0 +1,5 @@
+id: "@default/wallpaper-rose-quartz"
+type: shader
+metadata:
+  displayName: Rose Quartz
+shader: !include shader.glsl

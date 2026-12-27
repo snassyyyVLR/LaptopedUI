@@ -1,7 +1,7 @@
 {
-  "name": "seelen-ui",
-  "version": "2.9.0",
-  "description": "Seelen UI Project",
+  "name": "laptoped-ui",
+  "version": "2.9.0-laptoped.1",
+  "description": "LaptopedUI — Seelen UI fork with native LaptopedWM window management",
   "type": "module",
   "workspaces": [
     "libs/core"

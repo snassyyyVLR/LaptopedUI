@@ -769,4 +769,13 @@ slu_commands_declaration! {
     SetNotificationsMode =
         @fallible()
         set_notifications_mode(mode: NotificationsMode),
+
+    // LaptopedWM control-channel bridge
+    GetLaptopedWmStatus = get_laptoped_wm_status() -> LaptopedWmStatus,
+    LaptopedWmSendCommand =
+        @fallible()
+        laptoped_wm_send_command(command: String, payload: Option<serde_json::Value>) -> serde_json::Value,
+
+    // Lock keys (Caps/Num/Scroll Lock) for the OSD
+    GetLockKeys = get_lock_keys() -> LockKeysState,
 }

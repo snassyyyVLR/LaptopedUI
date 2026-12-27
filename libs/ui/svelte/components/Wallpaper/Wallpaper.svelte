@@ -4,6 +4,7 @@
   import ThemedWallpaper from "./components/ThemedWallpaper.svelte";
   import ImageWallpaper from "./components/ImageWallpaper.svelte";
   import VideoWallpaper from "./components/VideoWallpaper.svelte";
+  import ShaderWallpaper from "./components/ShaderWallpaper.svelte";
   import type { BaseProps } from "./types";
   import { defaultWallpaperConfig } from "./utils";
 
@@ -52,6 +53,8 @@
       {/if}
     {:else if definition.type === WallpaperKind.Layered || definition.type === WallpaperKind.MediaPlayer}
       <ThemedWallpaper {definition} {config} onLoad={handleLoad} />
+    {:else if definition.type === WallpaperKind.Shader}
+      <ShaderWallpaper {definition} {config} onLoad={handleLoad} />
     {/if}
   {:else}
     <ThemedWallpaper onLoad={handleLoad} />

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Widget } from "@seelen-ui/lib";
+  import { SeelenEvent, subscribe, Widget } from "@seelen-ui/lib";
   import { onMount } from "svelte";
   import { debounce } from "lodash";
   import Toolbar from "./components/Toolbar.svelte";
@@ -17,7 +17,16 @@
       ),
   );
 
-  const showWidget = $derived(!topWindowIsFullscreen || focusedIsAppsMenu);
+  let overviewOpen = $state(false);
+  subscribe(SeelenEvent.LaptopedWmMessage, ({ payload }) => {
+    if (payload.event === "overview.opened") {
+      overviewOpen = true;
+    } else if (payload.event === "overview.closed") {
+      overviewOpen = false;
+    }
+  });
+
+  const showWidget = $derived((!topWindowIsFullscreen || focusedIsAppsMenu) && !overviewOpen);
   const setWidgetVisibility = debounce((value: boolean) => {
     if (value) {
       Widget.self.show();

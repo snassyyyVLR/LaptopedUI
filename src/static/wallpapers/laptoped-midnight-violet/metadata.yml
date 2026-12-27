@@ -1,0 +1,5 @@
+id: "@default/wallpaper-midnight-violet"
+type: shader
+metadata:
+  displayName: Midnight Violet
+shader: !include shader.glsl

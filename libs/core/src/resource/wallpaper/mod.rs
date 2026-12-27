@@ -33,6 +33,11 @@ pub struct Wallpaper {
     /// Only used if the wallpaper type is `Layered` or `MediaPlayer`.\
     /// Custom css that will be applied only on this wallpaper.
     pub css: Option<String>,
+    /// GLSL fragment shader source (GLSL ES 1.00, WebGL1-compatible). Only used if the wallpaper
+    /// type is `Shader`. The shell provides `v_coords` (0..1), `size` (canvas pixels) and
+    /// `u_camera` (canvas offset in pixels); the shader must be a pure function of these values
+    /// so it can be rendered once per resize instead of every frame.
+    pub shader: Option<String>,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -48,6 +53,9 @@ pub enum WallpaperKind {
     /// Similar to `Layered` but will use the default wallpaper if not media player thumbnail is available.
     #[serde(alias = "media-player")]
     MediaPlayer,
+    /// GLSL fragment shader; static (no time uniform) so the shell renders it once per resize.
+    #[serde(alias = "shader")]
+    Shader,
     /// used for wallpapers created before v2.4.9, will be changed on sanitization
     #[default]
     Unsupported,
@@ -95,6 +103,11 @@ impl SluResource for Wallpaper {
     fn validate(&self) -> Result<()> {
         if self.r#type == WallpaperKind::Unsupported {
             return Err("Unsupported wallpaper extension".into());
+        }
+        if self.r#type == WallpaperKind::Shader
+            && self.shader.as_deref().is_none_or(|s| s.trim().is_empty())
+        {
+            return Err("Shader wallpapers require a `shader` source".into());
         }
         Ok(())
     }

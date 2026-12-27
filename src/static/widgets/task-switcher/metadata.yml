@@ -16,18 +16,9 @@ settings:
     label: !extend i18n/settings/only-on-active-workspace.yml
     defaultValue: false
 shortcuts:
-  - id: task-switcher-next-auto
-    command: ["task-switcher", "select-next-task", "--auto-confirm"]
-    label: !extend i18n/shortcuts/task-switcher-next-auto.yml
-    defaultKeys: ["Alt", "Tab"]
-    readonly: true
-    system: true
-  - id: task-switcher-prev-auto
-    command: ["task-switcher", "select-previous-task", "--auto-confirm"]
-    label: !extend i18n/shortcuts/task-switcher-prev-auto.yml
-    defaultKeys: ["Alt", "Shift", "Tab"]
-    readonly: true
-    system: true
+  # LaptopedUI: physical Alt+Tab / Alt+Shift+Tab are owned by LaptopedWM's low-level keyboard
+  # hook (its overview canvas is the switcher); the shell only triggers persistent mode via
+  # Alt+Ctrl+Tab, which is routed to LaptopedWM when it is running.
   - id: task-switcher-next
     command: ["task-switcher", "select-next-task"]
     label: !extend i18n/shortcuts/task-switcher-next.yml

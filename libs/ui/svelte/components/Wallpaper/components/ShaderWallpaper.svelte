@@ -1,0 +1,214 @@
+<script lang="ts">
+  import type { DefinedWallProps } from "../types";
+  import { getWallpaperStyles } from "../utils";
+
+  // GLSL ES 1.00 (WebGL1). The wallpaper shader is a pure function of canvas position
+  // (`v_coords`, `size`, `u_camera`): there is no time uniform, so the canvas is rendered once
+  // per resize and costs nothing afterwards. Keep it that way — never add a rAF loop here.
+  const RESIZE_DEBOUNCE_MS = 150;
+  // the bake is static, so it is rendered at native-ish resolution, but capped to avoid huge
+  // backing stores (VRAM) on multi-monitor / high-DPI setups
+  const MAX_PIXELS = 3840 * 2160;
+  const MAX_DPR = 2;
+
+  let { definition, config, onLoad }: DefinedWallProps = $props();
+
+  let canvas: HTMLCanvasElement | undefined = $state();
+
+  $effect(() => {
+    const el = canvas;
+    const source = definition.shader?.trim() ?? "";
+    if (!el || !source) {
+      return;
+    }
+    const renderer = createShaderRenderer(el, source, () => onLoad?.());
+    return () => renderer.dispose();
+  });
+
+  function resolveScale(width: number, height: number): number {
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const area = width * height;
+    if (area * dpr * dpr > MAX_PIXELS) {
+      return Math.sqrt(MAX_PIXELS / area);
+    }
+    return dpr;
+  }
+
+  function compileShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
+    const shader = gl.createShader(type);
+    if (!shader) {
+      return null;
+    }
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error("Shader wallpaper failed to compile:", gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  }
+
+  function createShaderRenderer(el: HTMLCanvasElement, fragmentSource: string, onFirstDraw: () => void) {
+    const gl = el.getContext("webgl", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: false,
+      preserveDrawingBuffer: false,
+      powerPreference: "low-power",
+    });
+    if (!gl) {
+      console.error("Shader wallpapers require WebGL");
+      onFirstDraw();
+      return { dispose() {} };
+    }
+
+    let program: WebGLProgram | null = null;
+    let buffer: WebGLBuffer | null = null;
+    let sizeLocation: WebGLUniformLocation | null = null;
+    let cameraLocation: WebGLUniformLocation | null = null;
+    let lost = false;
+    let drawn = false;
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const build = () => {
+      const vs = compileShader(
+        gl,
+        gl.VERTEX_SHADER,
+        `attribute vec2 a_pos;
+varying vec2 v_coords;
+void main() {
+  v_coords = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`,
+      );
+      // the fragment source declares its own precision when it wants highp; add a default otherwise
+      const withPrecision = /precision\s+(low|medium|high)p/.test(fragmentSource)
+        ? fragmentSource
+        : `precision highp float;\n${fragmentSource}`;
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, withPrecision);
+      if (!vs || !fs) {
+        return false;
+      }
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error("Shader wallpaper failed to link:", gl.getProgramInfoLog(program));
+        gl.deleteProgram(program);
+        program = null;
+        return false;
+      }
+
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const position = gl.getAttribLocation(program, "a_pos");
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+      sizeLocation = gl.getUniformLocation(program, "size");
+      cameraLocation = gl.getUniformLocation(program, "u_camera");
+      return true;
+    };
+
+    const draw = () => {
+      if (lost || disposed || !program) {
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) {
+        return;
+      }
+      const scale = resolveScale(rect.width, rect.height);
+      const width = Math.max(1, Math.round(rect.width * scale));
+      const height = Math.max(1, Math.round(rect.height * scale));
+      if (el.width !== width || el.height !== height) {
+        el.width = width;
+        el.height = height;
+      }
+      gl.viewport(0, 0, width, height);
+      gl.useProgram(program);
+      gl.uniform2f(sizeLocation, width, height);
+      gl.uniform2f(cameraLocation, 0, 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.flush();
+      if (!drawn) {
+        drawn = true;
+        onFirstDraw();
+      }
+    };
+
+    const schedule = () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+      timer = setTimeout(() => {
+        timer = null;
+        draw();
+      }, RESIZE_DEBOUNCE_MS);
+    };
+
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+    };
+
+    const onRestored = () => {
+      lost = false;
+      program = null;
+      buffer = null;
+      if (build()) {
+        draw();
+      }
+    };
+
+    el.addEventListener("webglcontextlost", onLost);
+    el.addEventListener("webglcontextrestored", onRestored);
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(el);
+
+    if (build()) {
+      draw();
+    } else {
+      onFirstDraw();
+    }
+
+    return {
+      dispose() {
+        disposed = true;
+        if (timer) {
+          clearTimeout(timer);
+        }
+        observer.disconnect();
+        el.removeEventListener("webglcontextlost", onLost);
+        el.removeEventListener("webglcontextrestored", onRestored);
+        if (program) {
+          gl.deleteProgram(program);
+        }
+        if (buffer) {
+          gl.deleteBuffer(buffer);
+        }
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      },
+    };
+  }
+</script>
+
+<canvas bind:this={canvas} id={definition.id} class="wallpaper" style={getWallpaperStyles(config)}></canvas>
+
+<style>
+  .wallpaper {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

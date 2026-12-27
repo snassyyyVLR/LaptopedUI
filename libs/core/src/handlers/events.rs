@@ -172,6 +172,14 @@ slu_events_declaration! {
 
     // Widget debug info
     WidgetDebugInfoChanged(Vec<WidgetDebugInfo>) as "widget::debug-info-changed",
+
+    // LaptopedWM control-channel bridge
+    LaptopedWmStatusChanged(LaptopedWmStatus) as "laptoped-wm::status-changed",
+    @queued()
+    LaptopedWmMessage(LaptopedWmMessage) as "laptoped-wm::message",
+
+    // Lock keys (Caps/Num/Scroll Lock) for the OSD
+    LockKeysChanged(LockKeysState) as "lock-keys::changed",
 }
 
 /// Credentials of a webview to connect to the global events websocket.
