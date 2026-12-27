@@ -9,6 +9,7 @@ use std::{
 
 use seelen_core::system_state::LockKeysState;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CAPITAL, VK_NUMLOCK, VK_SCROLL};
+use winreg::{RegKey, enums::HKEY_CURRENT_USER};
 
 use crate::{
     system_modules::lock_keys::domain::{LockKeysEvent, LockKeysSystem},
@@ -16,6 +17,8 @@ use crate::{
 };
 
 const POLL_INTERVAL: Duration = Duration::from_millis(150);
+const TOUCHPAD_STATUS_KEY: &str =
+    r"Software\Microsoft\Windows\CurrentVersion\PrecisionTouchpad\Status";
 
 pub struct WindowsLockKeys {
     state: Arc<TracedMutex<LockKeysState>>,
@@ -76,5 +79,16 @@ fn read_state() -> LockKeysState {
         caps_lock: is_on(VK_CAPITAL.0 as i32),
         num_lock: is_on(VK_NUMLOCK.0 as i32),
         scroll_lock: is_on(VK_SCROLL.0 as i32),
+        touchpad: read_touchpad_enabled(),
     }
+}
+
+/// Precision-touchpad enabled state, flipped by the Windows setting and by the Fn touchpad key
+/// on laptops that route it through Windows. `None` when the device has no precision touchpad.
+fn read_touchpad_enabled() -> Option<bool> {
+    let key = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(TOUCHPAD_STATUS_KEY)
+        .ok()?;
+    let enabled: u32 = key.get_value("Enabled").ok()?;
+    Some(enabled != 0)
 }

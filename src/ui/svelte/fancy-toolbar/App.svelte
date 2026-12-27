@@ -21,7 +21,15 @@
   subscribe(SeelenEvent.LaptopedWmMessage, ({ payload }) => {
     if (payload.event === "overview.opened") {
       overviewOpen = true;
-    } else if (payload.event === "overview.closed") {
+    } else if (payload.event === "overview.closed" || payload.event === "window.focused") {
+      overviewOpen = false;
+    }
+  });
+
+  // A lost `overview.closed` (LaptopedWM restarted/crashed while the overview was open) must
+  // never leave the toolbar hidden: reset on bridge disconnect, and re-show once it reconnects.
+  subscribe(SeelenEvent.LaptopedWmStatusChanged, ({ payload }) => {
+    if (!payload.connected) {
       overviewOpen = false;
     }
   });
