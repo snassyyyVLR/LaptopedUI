@@ -8,8 +8,8 @@
   // depends on layout measurement.
   const HOLD_MS = 1800;
   const MARGIN = 24;
-  const WIDTH = 240;
-  const HEIGHT = 52;
+  const WIDTH = 320;
+  const HEIGHT = 60;
 
   const widget = Widget.getCurrent();
 
@@ -55,13 +55,13 @@
 {#if showing}
   <div class="osd">
     {#if caps}
-      <span class="chip" data-skin="solid">CAPS</span>
+      <span class="chip caps">CAPS</span>
     {/if}
     {#if num}
-      <span class="chip" data-skin="default">NUM</span>
+      <span class="chip neutral">NUM</span>
     {/if}
     {#if scroll}
-      <span class="chip" data-skin="default">SCRL</span>
+      <span class="chip neutral">SCRL</span>
     {/if}
   </div>
 {/if}
@@ -92,5 +92,15 @@
     letter-spacing: 0.04em;
     line-height: 1;
     user-select: none;
+  }
+
+  .caps {
+    background: var(--system-accent-color, #6d4aff);
+    color: var(--slu-std-ui-fg-color, #fff);
+  }
+
+  .neutral {
+    background: var(--slu-std-bg-light-color, rgba(128, 128, 128, 0.28));
+    color: var(--slu-std-fg-color, #fff);
   }
 </style>
