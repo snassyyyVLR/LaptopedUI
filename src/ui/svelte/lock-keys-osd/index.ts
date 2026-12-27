@@ -7,7 +7,7 @@ import "@seelen-ui/lib/styles/reset.css";
 
 const root = document.getElementById("root")!;
 
-await Widget.self.init({ autoSizeByContent: root });
+await Widget.self.init();
 await Widget.self.window.setIgnoreCursorEvents(true);
 await monitors.init();
 

@@ -1,11 +1,15 @@
 <script lang="ts">
   import { SeelenEvent, subscribe, Widget } from "@seelen-ui/lib";
-  import { Alignment, type LockKeysState } from "@seelen-ui/lib/types";
+  import type { LockKeysState } from "@seelen-ui/lib/types";
   import { monitors } from "libs/ui/svelte/runes/monitors.svelte.ts";
 
-  // replacement for the OEM KeyDetect OSD: never focusable, never takes the cursor, never centred.
+  // Replacement for the OEM KeyDetect OSD: never focusable, never takes the cursor, never
+  // centred. Fixed window geometry (physical px) instead of auto-sizing so showing it never
+  // depends on layout measurement.
   const HOLD_MS = 1800;
   const MARGIN = 24;
+  const WIDTH = 240;
+  const HEIGHT = 52;
 
   const widget = Widget.getCurrent();
 
@@ -15,12 +19,18 @@
   let showing = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  function reveal(state: LockKeysState) {
+  async function reveal(state: LockKeysState) {
     caps = state.capsLock;
     num = state.numLock;
     scroll = state.scrollLock;
     if (!caps && !num && !scroll) {
       return;
+    }
+    const monitor = monitors.primaryMonitor;
+    if (monitor) {
+      const left = monitor.rect.left + MARGIN;
+      const top = monitor.rect.top + MARGIN;
+      await widget.setPosition({ left, top, right: left + WIDTH, bottom: top + HEIGHT });
     }
     showing = true;
     clearTimeout(timer);
@@ -30,28 +40,11 @@
   subscribe(SeelenEvent.LockKeysChanged, ({ payload }) => reveal(payload));
 
   $effect(() => {
-    if (!showing) {
+    if (showing) {
+      widget.show();
+    } else {
       widget.hide();
-      return;
     }
-    const monitor = monitors.primaryMonitor;
-    const positioned = monitor
-      ? widget.adjustAndSetPosition(
-        monitor.rect.left + MARGIN,
-        monitor.rect.top + MARGIN,
-        Alignment.Start,
-        Alignment.Start,
-      )
-      : Promise.resolve();
-    let cancelled = false;
-    positioned.then(() => {
-      if (!cancelled) {
-        widget.show();
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
   });
 
   $effect(() => {
@@ -74,9 +67,18 @@
 {/if}
 
 <style>
+  :global(html),
+  :global(body) {
+    background: transparent;
+  }
+
   .osd {
     display: flex;
+    align-items: center;
     gap: 6px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
     padding: 6px;
   }
 
