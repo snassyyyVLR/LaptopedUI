@@ -129,11 +129,12 @@ value in overlay mode (no permanent system changes).
 
 Releases:
 
-- v2.9.0-laptoped.2 (current): fixes found after the first install — shader wallpapers render again (the wallpaper
-  container is hidden until `onLoad`: the component now reports loaded before its first draw and sizes the canvas from
-  the layout box), the lock-key OSD is deployed by default (`@laptoped/lock-keys-osd` added to the enabled-by-default
-  allowlist, monitors initialised, fixed 320x60 window geometry at the top-left, themed chips) and the React settings
-  preview also renders Shader wallpapers.
+- v2.9.0-laptoped.3 (current): OSD polish + toolbar safety — the lock-key OSD window now sits below the top bar (56 px
+  physical offset), is raised to the topmost stack on every reveal (above apps and the LaptopedWM overview) and also
+  reports touchpad on/off (`HKCU\Software\Microsoft\Windows\CurrentVersion\PrecisionTouchpad\Status\Enabled`); the
+  toolbar resets its overview-open state on `window.focused` or bridge disconnect so a lost `overview.closed`
+  (LaptopedWM restart/crash while the overview is open) can no longer leave it hidden.
+- v2.9.0-laptoped.2: shader wallpapers render, lock-key OSD deploys.
 - v2.9.0-laptoped.1: first release.
 
 Verified:
@@ -141,23 +142,21 @@ Verified:
 - `libs/core` bindings regenerate (111 tests pass), `npm run type-check` (0 errors), `cargo check`, `npm run build:ui`.
 - `npx tauri build` produces the NSIS installer (built with `CARGO_PROFILE_RELEASE_LTO=false`,
   `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16` and the `sluhk` hook DLL built with `cargo build --release -p sluhk`).
-- Portable/installed release builds launch on Windows 11 (10.0.26200) past the integrity check (unsigned-build
-  placeholder signature: minisign check skipped, SHA256SUMS still verified), widgets and tray load, log at
+- Installed release builds launch on Windows 11 (10.0.26200) past the integrity check (unsigned-build placeholder
+  signature: minisign check skipped, SHA256SUMS still verified); widgets and tray load; log at
   `%LOCALAPPDATA%\com.seelen.seelen-ui\logs\LaptopedUI.log`.
-- Shader wallpaper: the wallpaper-manager window renders the Rose Quartz field (verified from the window content).
-- Lock-key OSD: widget registers/mounts, window shows on Caps Lock change at the top-left with the CAPS/NUM chips.
-- LaptopedWM control pipe (dev build 1.10.x): ping, status, list-windows, set-dock-rect, cycle-overview, close-overview
-  and subscribe events verified; shell bridge auto-connects when LaptopedWM runs and `slu task-switcher
-  select-next-task` routes to `cycle-overview` (+ confirm on Alt release).
-- When LaptopedWM's process hangs (observed twice on 1.10.1 when opening the overview) the shell falls back to its
-  built-in switcher after the 3 s client timeout.
+- Shader wallpaper renders in the wallpaper-manager layer; OSD shows CAPS/NUM/SCRL chips below the top bar and above
+  apps and the LaptopedWM overview; TOUCHPAD OFF/ON chip follows the precision-touchpad state.
+- LaptopedWM control pipe (dev builds 1.10.x): handshake, cycle-overview/close-overview, subscribe events and shell
+  routing verified; the shell bridge auto-connects at startup and reconnects after LaptopedWM restarts.
 
 Not verified yet / pending:
 
-- Visual checks: dock hiding during `overview.opened`.
+- Visual check of dock hiding during `overview.opened`.
 - Frontend `set-dock-rect` reporting (the toolbar keeps using Seelen's own AppBar registration).
+- Touchpad chip follows the Windows precision-touchpad state; a laptop whose Fn touchpad key bypasses Windows (vendor EC
+  only) would need a vendor-specific source.
 - Shell-replacement mode (roadmap above).
-- LaptopedWM canvas using the shader wallpapers as its infinite background (WM-side; shader sources and the `u_camera`
-  bake contract were sent to the LaptopedWM agent).
+- LaptopedWM canvas using the shader wallpapers as its infinite background (WM-side, contract delivered).
 - `snassyyyVLR/LaptopedUI-standalone` (old non-fork repo) could not be deleted: the stored GitHub credential lacks the
   `delete_repo` scope.
