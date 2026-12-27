@@ -7,6 +7,7 @@ import type { ComponentChildren } from "preact";
 import { ThemedWallpaper } from "./components/ThemedWallpaper";
 import { ImageWallpaper } from "./components/ImageWallpaper";
 import { VideoWallpaper } from "./components/VideoWallpaper";
+import { ShaderWallpaper } from "./components/ShaderWallpaper";
 import type { BaseProps } from "./types";
 import cs from "./index.module.css";
 
@@ -52,6 +53,9 @@ export function Wallpaper(props: BaseProps) {
       break;
     case WallpaperKind.Layered:
       element = <ThemedWallpaper {...props} onLoad={onLoad} definition={definition} config={config} />;
+      break;
+    case WallpaperKind.Shader:
+      element = <ShaderWallpaper {...props} onLoad={onLoad} definition={definition} config={config} />;
       break;
   }
 
