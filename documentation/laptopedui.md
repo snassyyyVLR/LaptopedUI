@@ -127,31 +127,37 @@ value in overlay mode (no permanent system changes).
 
 ## Release and status
 
-Release: https://github.com/snassyyyVLR/LaptopedUI/releases/tag/v2.9.0-laptoped.1 (NSIS installer
-LaptopedUI_2.9.0-laptoped.1_x64-setup.exe + portable zip, unsigned fork build).
+Releases:
+
+- v2.9.0-laptoped.2 (current): fixes found after the first install — shader wallpapers render again (the wallpaper
+  container is hidden until `onLoad`: the component now reports loaded before its first draw and sizes the canvas from
+  the layout box), the lock-key OSD is deployed by default (`@laptoped/lock-keys-osd` added to the enabled-by-default
+  allowlist, monitors initialised, fixed 320x60 window geometry at the top-left, themed chips) and the React settings
+  preview also renders Shader wallpapers.
+- v2.9.0-laptoped.1: first release.
 
 Verified:
 
-- libs/core bindings regenerate (111 tests pass), pm run type-check (0 errors), cargo check, pm run build:ui.
--
-
-px tauri build produces the NSIS installer (built with CARGO_PROFILE_RELEASE_LTO=false,
-CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 and the sluhk hook DLL built with cargo build --release -p sluhk).
-
-- Portable release build launches on Windows 11 (10.0.26200) past the integrity check (unsigned-build placeholder
-  signature: minisign check skipped, SHA256SUMS still verified), widgets and tray load, log at
-  %LOCALAPPDATA%\com.seelen.seelen-ui\logs\LaptopedUI.log.
+- `libs/core` bindings regenerate (111 tests pass), `npm run type-check` (0 errors), `cargo check`, `npm run build:ui`.
+- `npx tauri build` produces the NSIS installer (built with `CARGO_PROFILE_RELEASE_LTO=false`,
+  `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16` and the `sluhk` hook DLL built with `cargo build --release -p sluhk`).
+- Portable/installed release builds launch on Windows 11 (10.0.26200) past the integrity check (unsigned-build
+  placeholder signature: minisign check skipped, SHA256SUMS still verified), widgets and tray load, log at
+  `%LOCALAPPDATA%\com.seelen.seelen-ui\logs\LaptopedUI.log`.
+- Shader wallpaper: the wallpaper-manager window renders the Rose Quartz field (verified from the window content).
+- Lock-key OSD: widget registers/mounts, window shows on Caps Lock change at the top-left with the CAPS/NUM chips.
 - LaptopedWM control pipe (dev build 1.10.x): ping, status, list-windows, set-dock-rect, cycle-overview, close-overview
-  and subscribe events (overview.opened/closed, window.focused, windows.changed) verified.
-- Shell bridge end to end: subscription auto-connects when LaptopedWM starts (LaptopedWM control channel connected), slu
-  task-switcher select-next-task routes to cycle-overview (+ confirm on Alt release) and LaptopedWM's selected index
-  advances and closes.
+  and subscribe events verified; shell bridge auto-connects when LaptopedWM runs and `slu task-switcher
+  select-next-task` routes to `cycle-overview` (+ confirm on Alt release).
+- When LaptopedWM's process hangs (observed twice on 1.10.1 when opening the overview) the shell falls back to its
+  built-in switcher after the 3 s client timeout.
 
 Not verified yet / pending:
 
-- Visual checks: dock hiding during overview.opened, lock-key OSD chips, shader wallpaper rendering.
-- Frontend set-dock-rect reporting (toolbar keeps using Seelen's own AppBar registration).
-- Installer run (only the portable layout was run).
+- Visual checks: dock hiding during `overview.opened`.
+- Frontend `set-dock-rect` reporting (the toolbar keeps using Seelen's own AppBar registration).
 - Shell-replacement mode (roadmap above).
-- snassyyyVLR/LaptopedUI-standalone (old non-fork repo) could not be deleted: the stored GitHub credential lacks the
-  delete_repo scope.
+- LaptopedWM canvas using the shader wallpapers as its infinite background (WM-side; shader sources and the `u_camera`
+  bake contract were sent to the LaptopedWM agent).
+- `snassyyyVLR/LaptopedUI-standalone` (old non-fork repo) could not be deleted: the stored GitHub credential lacks the
+  `delete_repo` scope.
