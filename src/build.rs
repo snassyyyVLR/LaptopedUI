@@ -14,14 +14,13 @@ fn main() {
     let sums_path = target_dir.join("SHA256SUMS");
     checksums.write(&sums_path).unwrap();
 
-    if !cfg!(debug_assertions) {
+    // LaptopedUI: the fork does not use Seelen's signed self-updater, so release builds without
+    // a signing key in the environment are allowed (the checksum file is still written unsigned).
+    let can_sign = std::env::var_os("TAURI_SIGNING_PRIVATE_KEY").is_some();
+    if !cfg!(debug_assertions) && can_sign {
         sign_sha256sums(&sums_path);
     } else {
-        std::fs::write(
-            sums_path.with_extension("sig"),
-            "NOT SIGNED NEEDED FOR DEBUG",
-        )
-        .unwrap();
+        std::fs::write(sums_path.with_extension("sig"), "NOT SIGNED").unwrap();
     }
 
     tauri_build::build();
