@@ -29,8 +29,13 @@ pub async fn ensure_bundle_files_integrity(app: &tauri::AppHandle) -> Result<()>
         return Err("Checksums file not found".into());
     }
 
-    // Skip signature validation in development mode
-    if !crate::is_local_dev() {
+    // Skip signature validation in development mode and for unsigned fork builds, where the
+    // signature file is the placeholder written by `build.rs`; the checksums below still verify
+    // that the bundled files match the `SHA256SUMS` manifest.
+    let unsigned_fork_build = std::fs::read_to_string(&signature_path)
+        .map(|signature| signature.trim() == "NOT SIGNED")
+        .unwrap_or(false);
+    if !crate::is_local_dev() && !unsigned_fork_build {
         verify_external_signature(&checksums_path, &signature_path, MINISIGN_PUBLIC_KEY)?;
     }
     validate_directory_checksums(&static_path, &checksums_path).await?;
