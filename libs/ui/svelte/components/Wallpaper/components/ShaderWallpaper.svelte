@@ -4,14 +4,16 @@
 
   // GLSL ES 1.00 (WebGL1). The wallpaper shader is a pure function of canvas position
   // (`v_coords`, `size`, `u_camera`): there is no time uniform, so the canvas is rendered once
-  // per resize and costs nothing afterwards. Keep it that way — never add a rAF loop here.
+  // per resize and costs nothing afterwards. The slow drift animation is a compositor-only CSS
+  // transform over the baked canvas (overscanned 3%), so it never re-runs the shader. Keep it
+  // that way — never add a rAF loop or a per-frame WebGL pass here.
   const RESIZE_DEBOUNCE_MS = 150;
   // the bake is static, so it is rendered at native-ish resolution, but capped to avoid huge
   // backing stores (VRAM) on multi-monitor / high-DPI setups
   const MAX_PIXELS = 3840 * 2160;
   const MAX_DPR = 2;
 
-  let { definition, config, onLoad }: DefinedWallProps = $props();
+  let { definition, config, onLoad, paused }: DefinedWallProps = $props();
 
   let canvas: HTMLCanvasElement | undefined = $state();
 
@@ -203,13 +205,45 @@ void main() {
   }
 </script>
 
-<canvas bind:this={canvas} id={definition.id} class="wallpaper" style={getWallpaperStyles(config)}></canvas>
+<canvas
+  bind:this={canvas}
+  id={definition.id}
+  class="wallpaper"
+  class:paused={!!paused}
+  style={getWallpaperStyles(config)}
+></canvas>
 
 <style>
   .wallpaper {
-    position: relative;
+    position: absolute;
+    /* 3% overscan on every side so the drift never uncovers an edge */
+    inset: -3%;
     display: block;
-    width: 100%;
-    height: 100%;
+    width: 106%;
+    height: 106%;
+    will-change: transform;
+    animation: drift 48s ease-in-out infinite alternate;
+  }
+
+  .wallpaper.paused {
+    animation-play-state: paused;
+  }
+
+  @keyframes drift {
+    from {
+      transform: translate3d(-1.1%, -0.7%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(1.1%, 0.7%, 0) scale(1.03);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wallpaper {
+      animation: none;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
   }
 </style>

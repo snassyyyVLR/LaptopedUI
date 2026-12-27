@@ -22,6 +22,11 @@
   let showing = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let last: LockKeysState | null = null;
+  let focusedMonitor = $state<string | null>(null);
+
+  subscribe(SeelenEvent.GlobalFocusChanged, ({ payload }) => {
+    focusedMonitor = payload.monitor ?? null;
+  });
 
   function raise() {
     return invoke(SeelenCommand.SetSelfZOrder, { zOrder: ZOrder.TopMost });
@@ -57,7 +62,7 @@
       return;
     }
 
-    const monitor = monitors.primaryMonitor;
+    const monitor = monitors.all.find((m) => m.id === focusedMonitor) ?? monitors.primaryMonitor;
     if (monitor) {
       const left = monitor.rect.left + LEFT;
       const top = monitor.rect.top + TOP;

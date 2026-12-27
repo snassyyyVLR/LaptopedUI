@@ -54,7 +54,7 @@
     {:else if definition.type === WallpaperKind.Layered || definition.type === WallpaperKind.MediaPlayer}
       <ThemedWallpaper {definition} {config} onLoad={handleLoad} />
     {:else if definition.type === WallpaperKind.Shader}
-      <ShaderWallpaper {definition} {config} onLoad={handleLoad} />
+      <ShaderWallpaper {definition} {config} {paused} onLoad={handleLoad} />
     {/if}
   {:else}
     <ThemedWallpaper onLoad={handleLoad} />
