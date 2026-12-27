@@ -125,8 +125,33 @@ value in overlay mode (no permanent system changes).
 | Shader wallpaper selected                                 | baked once, no ongoing GPU loop, re-bakes on resize                                       | pending launch        |
 | Caps/Num Lock toggle                                      | OSD chips top-left ~1.8 s, no focus change, no cursor capture                             | pending launch        |
 
-## Status
+## Release and status
 
-Verified: `libs/core` bindings regenerate (111 tests pass), `cargo check` of the app passes, UI bundles build. Not
-verified yet: runtime launch/overlay behaviour, end-to-end pipe exchange with LaptopedWM (their pipe build was not yet
-available), OSD widget runtime, shader wallpaper runtime rendering.
+Release: https://github.com/snassyyyVLR/LaptopedUI/releases/tag/v2.9.0-laptoped.1 (NSIS installer
+LaptopedUI_2.9.0-laptoped.1_x64-setup.exe + portable zip, unsigned fork build).
+
+Verified:
+
+- libs/core bindings regenerate (111 tests pass), pm run type-check (0 errors), cargo check, pm run build:ui.
+-
+
+px tauri build produces the NSIS installer (built with CARGO_PROFILE_RELEASE_LTO=false,
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 and the sluhk hook DLL built with cargo build --release -p sluhk).
+
+- Portable release build launches on Windows 11 (10.0.26200) past the integrity check (unsigned-build placeholder
+  signature: minisign check skipped, SHA256SUMS still verified), widgets and tray load, log at
+  %LOCALAPPDATA%\com.seelen.seelen-ui\logs\LaptopedUI.log.
+- LaptopedWM control pipe (dev build 1.10.x): ping, status, list-windows, set-dock-rect, cycle-overview, close-overview
+  and subscribe events (overview.opened/closed, window.focused, windows.changed) verified.
+- Shell bridge end to end: subscription auto-connects when LaptopedWM starts (LaptopedWM control channel connected), slu
+  task-switcher select-next-task routes to cycle-overview (+ confirm on Alt release) and LaptopedWM's selected index
+  advances and closes.
+
+Not verified yet / pending:
+
+- Visual checks: dock hiding during overview.opened, lock-key OSD chips, shader wallpaper rendering.
+- Frontend set-dock-rect reporting (toolbar keeps using Seelen's own AppBar registration).
+- Installer run (only the portable layout was run).
+- Shell-replacement mode (roadmap above).
+- snassyyyVLR/LaptopedUI-standalone (old non-fork repo) could not be deleted: the stored GitHub credential lacks the
+  delete_repo scope.
