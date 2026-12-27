@@ -14,6 +14,10 @@ const SYSTEM_WIDGET_IDS: &[&str] = &[
     "@seelen/tooltip",
 ];
 
+/// Built-in LaptopedUI widgets (not `@seelen`-prefixed) that are deployed even without an
+/// explicit entry in the user settings.
+const ENABLED_BY_DEFAULT: &[&str] = &["@laptoped/lock-keys-osd"];
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
 #[cfg_attr(all(feature = "gen-binds", not(feature = "salvo")), derive(ts_rs::TS))]
 #[serde(default)]
@@ -59,7 +63,10 @@ impl SettingsByWidget {
             _ => match self.others.get(widget_id) {
                 Some(settings) => settings.enabled,
                 // only official widgets are enabled by default
-                None => widget_id.starts_with("@seelen"),
+                None => {
+                    widget_id.starts_with("@seelen")
+                        || ENABLED_BY_DEFAULT.contains(&widget_id.as_str())
+                }
             },
         }
     }

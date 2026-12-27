@@ -70,7 +70,6 @@
     let sizeLocation: WebGLUniformLocation | null = null;
     let cameraLocation: WebGLUniformLocation | null = null;
     let lost = false;
-    let drawn = false;
     let disposed = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -122,13 +121,17 @@ void main() {
       if (lost || disposed || !program) {
         return;
       }
-      const rect = el.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1) {
+      // clientWidth/Height are the unscaled layout box: the monitor wrapper applies the DPI
+      // scale as a CSS transform, and the Enter animation adds another one, so
+      // getBoundingClientRect() would bake both into the backing store size.
+      const cssWidth = el.clientWidth;
+      const cssHeight = el.clientHeight;
+      if (cssWidth < 1 || cssHeight < 1) {
         return;
       }
-      const scale = resolveScale(rect.width, rect.height);
-      const width = Math.max(1, Math.round(rect.width * scale));
-      const height = Math.max(1, Math.round(rect.height * scale));
+      const scale = resolveScale(cssWidth, cssHeight);
+      const width = Math.max(1, Math.round(cssWidth * scale));
+      const height = Math.max(1, Math.round(cssHeight * scale));
       if (el.width !== width || el.height !== height) {
         el.width = width;
         el.height = height;
@@ -139,10 +142,6 @@ void main() {
       gl.uniform2f(cameraLocation, 0, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.flush();
-      if (!drawn) {
-        drawn = true;
-        onFirstDraw();
-      }
     };
 
     const schedule = () => {
@@ -165,7 +164,7 @@ void main() {
       program = null;
       buffer = null;
       if (build()) {
-        draw();
+        requestAnimationFrame(() => draw());
       }
     };
 
@@ -175,10 +174,12 @@ void main() {
     const observer = new ResizeObserver(schedule);
     observer.observe(el);
 
+    // The wallpaper container is `display: none` until the wallpaper reports `onLoad`, so the
+    // canvas has no layout box before that: report loaded first (which reveals the container),
+    // then render once layout exists. Later size changes go through the ResizeObserver.
+    onFirstDraw();
     if (build()) {
-      draw();
-    } else {
-      onFirstDraw();
+      requestAnimationFrame(() => draw());
     }
 
     return {

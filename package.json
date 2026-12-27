@@ -1,6 +1,6 @@
 {
   "name": "laptoped-ui",
-  "version": "2.9.0-laptoped.1",
+  "version": "2.9.0-laptoped.2",
   "description": "LaptopedUI — LaptopedUI fork with native LaptopedWM window management",
   "type": "module",
   "workspaces": [

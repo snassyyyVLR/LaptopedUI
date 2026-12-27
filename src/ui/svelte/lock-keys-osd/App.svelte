@@ -30,27 +30,28 @@
   subscribe(SeelenEvent.LockKeysChanged, ({ payload }) => reveal(payload));
 
   $effect(() => {
-    if (showing) {
-      widget.show();
-    } else {
-      widget.hide();
-    }
-  });
-
-  $effect(() => {
     if (!showing) {
+      widget.hide();
       return;
     }
     const monitor = monitors.primaryMonitor;
-    if (!monitor) {
-      return;
-    }
-    widget.adjustAndSetPosition(
-      monitor.rect.left + MARGIN,
-      monitor.rect.top + MARGIN,
-      Alignment.Start,
-      Alignment.Start,
-    );
+    const positioned = monitor
+      ? widget.adjustAndSetPosition(
+        monitor.rect.left + MARGIN,
+        monitor.rect.top + MARGIN,
+        Alignment.Start,
+        Alignment.Start,
+      )
+      : Promise.resolve();
+    let cancelled = false;
+    positioned.then(() => {
+      if (!cancelled) {
+        widget.show();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   });
 
   $effect(() => {
