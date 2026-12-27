@@ -19,8 +19,11 @@
 
   let overviewOpen = $state(false);
   subscribe(SeelenEvent.LaptopedWmMessage, ({ payload }) => {
+    const data = payload.data as { persistent?: unknown } | null;
     if (payload.event === "overview.opened") {
-      overviewOpen = true;
+      // LaptopedWM's always-open desktop mode keeps its canvas open permanently and carves the
+      // top bar strip out of its own region: never hide the toolbar for a persistent overview.
+      overviewOpen = data?.persistent !== true;
     } else if (payload.event === "overview.closed" || payload.event === "window.focused") {
       overviewOpen = false;
     }

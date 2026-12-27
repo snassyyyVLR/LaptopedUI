@@ -210,6 +210,17 @@ async function updateWidgetPosition() {
   } else {
     await invoke(SeelenCommand.UnregisterAppBar);
   }
+
+  // Tell LaptopedWM which strip of this monitor the dock reserves (null when hidden/autohide),
+  // so its desktop canvas can carve the dock out of its window region. No-op when it is not running.
+  const deviceName = systemState.currentMonitor.deviceName;
+  if (deviceName) {
+    const rect = hideMode === HideMode.Never || isTouch ? hitboxRect : null;
+    invoke(SeelenCommand.LaptopedWmSendCommand, {
+      command: "set-dock-rect",
+      payload: { monitor: deviceName, rect },
+    }).catch(() => {});
+  }
 }
 
 Widget.self.attachPosition();

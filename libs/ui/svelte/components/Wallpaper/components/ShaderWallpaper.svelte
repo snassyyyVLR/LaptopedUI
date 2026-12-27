@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SeelenEvent, subscribe } from "@seelen-ui/lib";
   import type { DefinedWallProps } from "../types";
   import { getWallpaperStyles } from "../utils";
 
@@ -17,7 +18,43 @@
 
   let canvas: HTMLCanvasElement | undefined = $state();
 
+  // One renderer per shader: LaptopedWM can render the same shader as its desktop canvas
+  // background. While it reports doing so for this wallpaper, yield completely (no WebGL, no
+  // animation) so the shader never runs on both surfaces at once.
+  let wmBackgroundId = $state<string | null>(null);
+
+  function backgroundIdOf(data: unknown): string | null {
+    if (!data || typeof data !== "object") {
+      return null;
+    }
+    const background = (data as { background?: { id?: unknown } | null }).background;
+    return background && typeof background.id === "string" ? background.id : null;
+  }
+
+  subscribe(SeelenEvent.LaptopedWmMessage, ({ payload }) => {
+    const data = payload.data as Record<string, unknown> | null;
+    if (payload.event === "desktop.background") {
+      wmBackgroundId = typeof data?.id === "string" ? data.id : null;
+    } else if (payload.event === "overview.opened") {
+      wmBackgroundId = backgroundIdOf(data);
+    } else if (payload.event === "overview.closed") {
+      wmBackgroundId = null;
+    }
+  });
+
+  subscribe(SeelenEvent.LaptopedWmStatusChanged, ({ payload }) => {
+    if (!payload.connected) {
+      wmBackgroundId = null;
+    }
+  });
+
+  const yielded = $derived(wmBackgroundId === definition.id);
+
   $effect(() => {
+    if (yielded) {
+      onLoad?.();
+      return;
+    }
     const el = canvas;
     const source = definition.shader?.trim() ?? "";
     if (!el || !source) {
@@ -205,13 +242,15 @@ void main() {
   }
 </script>
 
-<canvas
-  bind:this={canvas}
-  id={definition.id}
-  class="wallpaper"
-  class:paused={!!paused}
-  style={getWallpaperStyles(config)}
-></canvas>
+{#if !yielded}
+  <canvas
+    bind:this={canvas}
+    id={definition.id}
+    class="wallpaper"
+    class:paused={!!paused}
+    style={getWallpaperStyles(config)}
+  ></canvas>
+{/if}
 
 <style>
   .wallpaper {

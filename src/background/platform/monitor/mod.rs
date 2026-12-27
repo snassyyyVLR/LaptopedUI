@@ -64,6 +64,11 @@ impl Monitor {
         self.0.rect()
     }
 
+    /// GDI device name, e.g. `\\.\DISPLAY1` (what LaptopedWM and the Win32 APIs expect).
+    pub fn device_name(&self) -> Result<String> {
+        self.0.device_name()
+    }
+
     /// Area of the monitor not covered by OS reserved surfaces (taskbars, docks, panels).
     pub fn work_area(&self) -> Result<Rect> {
         self.0.work_area()
@@ -89,6 +94,7 @@ impl Monitor {
         Ok(PhysicalMonitor {
             id,
             name,
+            device_name: self.device_name().unwrap_or_default(),
             rect: self.rect()?,
             scale_factor: self.scale_factor()?,
             is_primary: self.is_primary(),

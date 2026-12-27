@@ -10,6 +10,9 @@ use crate::{identifier_impl, rect::Rect};
 pub struct PhysicalMonitor {
     pub id: MonitorId,
     pub name: String,
+    /// GDI device name, e.g. `\\.\DISPLAY1` (what LaptopedWM and the Win32 APIs expect).
+    #[serde(default)]
+    pub device_name: String,
     pub rect: Rect,
     pub scale_factor: f64,
     pub is_primary: bool,

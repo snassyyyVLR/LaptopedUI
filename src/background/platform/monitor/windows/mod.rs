@@ -66,6 +66,14 @@ impl NativeMonitor {
         ))
     }
 
+    /// GDI device name, e.g. `\\.\DISPLAY1`.
+    pub fn device_name(&self) -> Result<String> {
+        let info = WindowsApi::monitor_info(self.0)?;
+        let raw = &info.szDevice;
+        let len = raw.iter().position(|&c| c == 0).unwrap_or(raw.len());
+        Ok(String::from_utf16_lossy(&raw[..len]))
+    }
+
     pub fn scale_factor(&self) -> Result<f64> {
         let monitor_scale_factor = WindowsApi::get_monitor_scale_factor(self.0)?;
         let text_scale_factor = SystemSettings::instance().get_text_scale_factor()?;
