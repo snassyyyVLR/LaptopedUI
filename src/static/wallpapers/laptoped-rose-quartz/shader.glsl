@@ -61,36 +61,53 @@ float noise(vec2 p) {
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-// normalized 0..1 fbm, `oct` octaves
-float fbm(vec2 p, int oct) {
-    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-    float v = 0.0;
-    float a = 0.5;
-    float norm = 0.0;
-    for (int i = 0; i < 5; i++) {
-        if (i >= oct) break;
-        v += a * noise(p);
-        norm += a;
-        p = rot * p * 2.03;
-        a *= 0.5;
-    }
-    return v / norm;
+// Fixed, fully unrolled fbm/turbulence variants. The original took a dynamic octave count
+// (`for` + `if (i >= oct) break`), which GLSL ES 1.00 / WebGL1 cannot unroll and HLSL also
+// keeps as a real loop with its loop/branch overhead. These constant-length versions let every
+// compiler fold the rotation, the 2.03^i/2.07^i scale and the normalisation into immediates, and
+// multiply by the reciprocal norm instead of dividing. Mathematically identical to the original
+// (norm = 0.5 + 0.25 + ... for n octaves; same rotation matrix, same scales).
+const mat2 FBM_ROT = mat2(0.80, 0.60, -0.60, 0.80);
+
+float fbm2(vec2 p) {
+    float v = 0.5 * noise(p);
+    p = FBM_ROT * p * 2.03;
+    v += 0.25 * noise(p);
+    return v * (1.0 / 0.75);
+}
+
+float fbm3(vec2 p) {
+    float v = 0.5 * noise(p);
+    p = FBM_ROT * p * 2.03;
+    v += 0.25 * noise(p);
+    p = FBM_ROT * p * 2.03;
+    v += 0.125 * noise(p);
+    return v * (1.0 / 0.875);
+}
+
+float fbm5(vec2 p) {
+    float v = 0.5 * noise(p);
+    p = FBM_ROT * p * 2.03;
+    v += 0.25 * noise(p);
+    p = FBM_ROT * p * 2.03;
+    v += 0.125 * noise(p);
+    p = FBM_ROT * p * 2.03;
+    v += 0.0625 * noise(p);
+    p = FBM_ROT * p * 2.03;
+    v += 0.03125 * noise(p);
+    return v * (1.0 / 0.96875);
 }
 
 // ridged turbulence: creases instead of blobs -> ink filigree
-float turb(vec2 p, int oct) {
-    mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-    float v = 0.0;
-    float a = 0.5;
-    float norm = 0.0;
-    for (int i = 0; i < 4; i++) {
-        if (i >= oct) break;
-        v += a * abs(noise(p) - 0.5) * 2.0;
-        norm += a;
-        p = rot * p * 2.07;
-        a *= 0.5;
-    }
-    return v / norm;
+float turb4(vec2 p) {
+    float v = 0.5 * abs(noise(p) * 2.0 - 1.0);
+    p = FBM_ROT * p * 2.07;
+    v += 0.25 * abs(noise(p) * 2.0 - 1.0);
+    p = FBM_ROT * p * 2.07;
+    v += 0.125 * abs(noise(p) * 2.0 - 1.0);
+    p = FBM_ROT * p * 2.07;
+    v += 0.0625 * abs(noise(p) * 2.0 - 1.0);
+    return v * (1.0 / 0.9375);
 }
 
 vec3 palette(float t) {
@@ -112,23 +129,25 @@ void main() {
     vec2 flow = vec2(cos(u_time), sin(u_time)) * 0.5;
 
     // big soft field: some regions inky, others milky
-    float density = fbm(p * 0.16 + 3.71 + flow * 0.5, 2);
+    float density = fbm2(p * 0.16 + 3.71 + flow * 0.5);
 
     // pour swirl, with a gentle breathing of the warp strength
-    float wx = fbm(p + vec2(1.7, 9.2) + flow, 3);
-    float wy = fbm(p + vec2(8.3, 2.8) + flow.yx, 3);
+    float wx = fbm3(p + vec2(1.7, 9.2) + flow);
+    float wy = fbm3(p + vec2(8.3, 2.8) + flow.yx);
     vec2 q = p + vec2(wx, wy) * (WARP * (1.0 + 0.3 * sin(u_time)));
 
     // stretched along the pour direction: streaks, not closed rings
     q *= vec2(1.0 + STREAK, 1.0 - STREAK * 0.55);
 
-    float body = fbm(q + 4.6 + flow, OCT_BODY);
-    float fil  = turb(q * FIL_SCALE + 11.0, OCT_FIL);
+    float body = fbm5(q + 4.6 + flow);
+    float fil  = turb4(q * FIL_SCALE + 11.0);
     float thread = smoothstep(0.21, 0.02, fil); // thin lines along its creases
 
     // marble banding, warped by the filigree creases
     float band = 0.5 + 0.5 * sin((body + fil * 0.30) * VEIN_FREQ + density * 5.0);
-    float vein = pow(band, 11.0);
+    float b2 = band * band;
+    float b4 = b2 * b2;
+    float vein = b4 * b4 * b2 * band; // band^11: four multiplies instead of pow()
 
     // tonal composition
     // soft-clipped contrast: tanh keeps structure alive in the blacks and
