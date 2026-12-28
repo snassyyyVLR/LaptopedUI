@@ -1,6 +1,8 @@
 import { debounce } from "../../../utils/async.ts";
 import { Widget_3 } from "./3_autosize.ts";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { ZOrder } from "@seelen-ui/types";
+import { invoke, SeelenCommand } from "../../../handlers/mod.ts";
 
 /** Max time given to widgets to play their hide animation before the window is really hidden */
 const HIDE_ANIMATION_MAX_MS = 200;
@@ -57,6 +59,9 @@ export class Widget_4 extends Widget_3 {
     this.setVisible(true);
     debouncedClose.cancel();
     await this.window.show();
+    // Shell surfaces live in always-on-top windows; raise to the top of the topmost band on
+    // every show so other topmost windows (e.g. LaptopedWM's desktop canvas) can't cover them.
+    invoke(SeelenCommand.SetSelfZOrder, { zOrder: ZOrder.TopMost }).catch(() => {});
     // a hide() was called while showing, it already owns the attribute.
     if (token === this._visibilityToken) {
       delete globalThis.document.documentElement.dataset.widgetHidden;
