@@ -34,6 +34,7 @@ void main() {
   const pausedState = { value: false };
   $effect(() => {
     pausedState.value = !!paused;
+    debugLog(`paused=${pausedState.value} (${definition.id})`);
   });
 
   // One renderer per shader: LaptopedWM can render the same shader as its desktop canvas
@@ -85,6 +86,10 @@ void main() {
 
   const yielded = $derived(wmBackgroundId === definition.id);
 
+  function debugLog(message: string) {
+    invoke(SeelenCommand.LogFromWebview, { level: 3, message, location: "shader-wp" }).catch(() => {});
+  }
+
   $effect(() => {
     if (yielded) {
       onLoad?.();
@@ -93,11 +98,15 @@ void main() {
     const a = canvasA;
     const b = canvasB;
     const source = definition.shader?.trim() ?? "";
+    debugLog(`effect run id=${definition.id} a=${!!a} b=${!!b} src=${source.length} paused=${paused}`);
     if (!a || !b || !source) {
       return;
     }
     const animator = createShaderAnimator(a, b, source, () => onLoad?.(), () => pausedState.value);
-    return () => animator.dispose();
+    return () => {
+      debugLog(`effect cleanup id=${definition.id}`);
+      animator.dispose();
+    };
   });
 
   function resolveScale(width: number, height: number): number {
@@ -260,11 +269,21 @@ void main() {
 
     const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+    debugLog(`animator created paused=${isPaused()}`);
     (async () => {
+      let waitingLogged = false;
       while (!stopped) {
         if (isPaused()) {
+          if (!waitingLogged) {
+            waitingLogged = true;
+            debugLog("loop waiting (paused)");
+          }
           await sleep(250);
           continue;
+        }
+        if (waitingLogged) {
+          waitingLogged = false;
+          debugLog("loop resumed");
         }
         // the hidden canvas already holds the next phase; fade it in over the compositor
         const anim = hidden.el.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -276,7 +295,7 @@ void main() {
         try {
           await anim.finished;
         } catch {
-          // cancelled by dispose()
+          debugLog("anim.finished rejected");
         }
         currentAnim = null;
         if (stopped) {
@@ -289,8 +308,10 @@ void main() {
         visible = hidden;
         hidden = swap;
         phase = (phase + 1) % PHASES;
+        debugLog(`phase=${phase}`);
         hidden.draw(angleOf(phase + 1));
       }
+      debugLog("loop exited");
     })();
 
     return {
