@@ -2,4 +2,5 @@ id: "@default/wallpaper-rose-quartz"
 type: shader
 metadata:
   displayName: Rose Quartz
+  description: Animated ink-marble shader wallpaper, plum to pale pink; slow drift, baked once.
 shader: !include shader.glsl

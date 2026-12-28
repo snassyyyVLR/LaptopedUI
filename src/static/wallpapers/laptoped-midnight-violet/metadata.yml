@@ -2,4 +2,5 @@ id: "@default/wallpaper-midnight-violet"
 type: shader
 metadata:
   displayName: Midnight Violet
+  description: Animated ink-marble shader wallpaper, indigo to lavender; slow drift, baked once.
 shader: !include shader.glsl

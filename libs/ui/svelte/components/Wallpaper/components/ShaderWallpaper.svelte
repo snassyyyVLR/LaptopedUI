@@ -70,11 +70,11 @@
   // Slow drift via the Web Animations API (compositor-only transform over the baked canvas,
   // same cost class as a CSS animation). Not a CSS animation on purpose: Seelen's performance
   // styles disable CSS animations when the system reports reduced motion. Wall-clock phase keeps
-  // pause/resume continuous.
-  const DRIFT_MS = 48000;
+  // pause/resume continuous. Keep these numbers in sync with LaptopedWM's canvas drift.
+  const DRIFT_MS = 36000;
   const DRIFT_KEYFRAMES: Keyframe[] = [
-    { transform: "translate3d(-1.1%, -0.7%, 0) scale(1)" },
-    { transform: "translate3d(1.1%, 0.7%, 0) scale(1.03)" },
+    { transform: "translate3d(-2.6%, -1.6%, 0) scale(1)" },
+    { transform: "translate3d(2.6%, 1.6%, 0) scale(1.05)" },
   ];
 
   $effect(() => {
@@ -300,11 +300,11 @@ void main() {
 <style>
   .wallpaper {
     position: absolute;
-    /* 3% overscan on every side so the drift never uncovers an edge */
-    inset: -3%;
+    /* 6% overscan on every side so the drift never uncovers an edge */
+    inset: -6%;
     display: block;
-    width: 106%;
-    height: 106%;
+    width: 112%;
+    height: 112%;
     will-change: transform;
   }
 </style>
