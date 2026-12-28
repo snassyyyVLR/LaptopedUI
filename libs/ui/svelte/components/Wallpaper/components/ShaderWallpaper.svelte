@@ -3,20 +3,38 @@
   import type { DefinedWallProps } from "../types";
   import { getWallpaperStyles } from "../utils";
 
-  // GLSL ES 1.00 (WebGL1). The wallpaper shader is a pure function of canvas position
-  // (`v_coords`, `size`, `u_camera`): there is no time uniform, so the canvas is rendered once
-  // per resize and costs nothing afterwards. The slow drift animation is a compositor-only CSS
-  // transform over the baked canvas (overscanned 3%), so it never re-runs the shader. Keep it
-  // that way — never add a rAF loop or a per-frame WebGL pass here.
-  const RESIZE_DEBOUNCE_MS = 150;
-  // the bake is static, so it is rendered at native-ish resolution, but capped to avoid huge
-  // backing stores (VRAM) on multi-monitor / high-DPI setups
+  // Animated ink-marble shader wallpaper.
+  //
+  // The GLSL is a pure function of (canvas, u_time) with u_time 2*PI-periodic. To stay almost
+  // free, the shell bakes the expensive field only PHASES times per loop, each bake rendered
+  // once, and plays the loop by crossfading two stacked canvases with a Web Animations opacity
+  // animation (compositor-only, no per-frame shader work, no rAF). While one canvas is fading
+  // in the other one is re-baked with the following phase. Keep the two shader files
+  // (laptoped-midnight-violet, laptoped-rose-quartz) in sync with these constants.
+  const PHASES = 10;
+  const PHASE_MS = 5000; // 50 s loop, one bake every 5 s
+  // the bake is rendered at native-ish resolution, but capped to avoid huge backing stores
+  // (VRAM) on multi-monitor / high-DPI setups
   const MAX_PIXELS = 3840 * 2160;
   const MAX_DPR = 2;
 
+  const VERTEX_SHADER = `attribute vec2 a_pos;
+varying vec2 v_coords;
+void main() {
+  v_coords = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}`;
+
   let { definition, config, onLoad, paused }: DefinedWallProps = $props();
 
-  let canvas: HTMLCanvasElement | undefined = $state();
+  let canvasA: HTMLCanvasElement | undefined = $state();
+  let canvasB: HTMLCanvasElement | undefined = $state();
+
+  // Mutable mirror of `paused` so the animator loop can poll it without re-running the effect.
+  const pausedState = { value: false };
+  $effect(() => {
+    pausedState.value = !!paused;
+  });
 
   // One renderer per shader: LaptopedWM can render the same shader as its desktop canvas
   // background. While it reports doing so for this wallpaper, yield completely (no WebGL, no
@@ -67,47 +85,19 @@
 
   const yielded = $derived(wmBackgroundId === definition.id);
 
-  // Slow drift via the Web Animations API (compositor-only transform over the baked canvas,
-  // same cost class as a CSS animation). Not a CSS animation on purpose: Seelen's performance
-  // styles disable CSS animations when the system reports reduced motion. Wall-clock phase keeps
-  // pause/resume continuous. Keep these numbers in sync with LaptopedWM's canvas drift.
-  const DRIFT_MS = 36000;
-  const DRIFT_KEYFRAMES: Keyframe[] = [
-    { transform: "translate3d(-2.6%, -1.6%, 0) scale(1)" },
-    { transform: "translate3d(2.6%, 1.6%, 0) scale(1.05)" },
-  ];
-
-  $effect(() => {
-    const el = canvas;
-    const frozen = !!paused;
-    if (!el || yielded) {
-      return;
-    }
-    const animation = el.animate(DRIFT_KEYFRAMES, {
-      duration: DRIFT_MS,
-      direction: "alternate",
-      iterations: Infinity,
-      easing: "ease-in-out",
-    });
-    animation.currentTime = Date.now();
-    if (frozen) {
-      animation.pause();
-    }
-    return () => animation.cancel();
-  });
-
   $effect(() => {
     if (yielded) {
       onLoad?.();
       return;
     }
-    const el = canvas;
+    const a = canvasA;
+    const b = canvasB;
     const source = definition.shader?.trim() ?? "";
-    if (!el || !source) {
+    if (!a || !b || !source) {
       return;
     }
-    const renderer = createShaderRenderer(el, source, () => onLoad?.());
-    return () => renderer.dispose();
+    const animator = createShaderAnimator(a, b, source, () => onLoad?.(), () => pausedState.value);
+    return () => animator.dispose();
   });
 
   function resolveScale(width: number, height: number): number {
@@ -134,7 +124,13 @@
     return shader;
   }
 
-  function createShaderRenderer(el: HTMLCanvasElement, fragmentSource: string, onFirstDraw: () => void) {
+  interface PhaseRenderer {
+    el: HTMLCanvasElement;
+    draw: (angle: number) => boolean;
+    dispose: () => void;
+  }
+
+  function createPhaseRenderer(el: HTMLCanvasElement, fragmentSource: string): PhaseRenderer | null {
     const gl = el.getContext("webgl", {
       alpha: false,
       antialias: false,
@@ -145,166 +141,183 @@
       powerPreference: "low-power",
     });
     if (!gl) {
+      return null;
+    }
+
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+    const withPrecision = /precision\s+(low|medium|high)p/.test(fragmentSource)
+      ? fragmentSource
+      : `precision highp float;\n${fragmentSource}`;
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, withPrecision);
+    if (!vs || !fs) {
+      return null;
+    }
+
+    const program = gl.createProgram();
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error("Shader wallpaper failed to link:", gl.getProgramInfoLog(program));
+      gl.deleteProgram(program);
+      return null;
+    }
+
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, "a_pos");
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    const sizeLocation = gl.getUniformLocation(program, "size");
+    const cameraLocation = gl.getUniformLocation(program, "u_camera");
+    const timeLocation = gl.getUniformLocation(program, "u_time");
+
+    let lost = false;
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+    };
+    el.addEventListener("webglcontextlost", onLost);
+
+    return {
+      el,
+      draw(angle: number): boolean {
+        if (lost) {
+          return false;
+        }
+        const cssWidth = el.clientWidth;
+        const cssHeight = el.clientHeight;
+        if (cssWidth < 1 || cssHeight < 1) {
+          return false;
+        }
+        const scale = resolveScale(cssWidth, cssHeight);
+        const width = Math.max(1, Math.round(cssWidth * scale));
+        const height = Math.max(1, Math.round(cssHeight * scale));
+        if (el.width !== width || el.height !== height) {
+          el.width = width;
+          el.height = height;
+        }
+        gl.viewport(0, 0, width, height);
+        gl.useProgram(program);
+        gl.uniform2f(sizeLocation, width, height);
+        gl.uniform2f(cameraLocation, 0, 0);
+        gl.uniform1f(timeLocation, angle);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.flush();
+        return true;
+      },
+      dispose() {
+        el.removeEventListener("webglcontextlost", onLost);
+        gl.deleteProgram(program);
+        gl.deleteBuffer(buffer);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      },
+    };
+  }
+
+  function createShaderAnimator(
+    elA: HTMLCanvasElement,
+    elB: HTMLCanvasElement,
+    fragmentSource: string,
+    onFirstDraw: () => void,
+    isPaused: () => boolean,
+  ) {
+    const TWO_PI = Math.PI * 2;
+    const renderA = createPhaseRenderer(elA, fragmentSource);
+    const renderB = createPhaseRenderer(elB, fragmentSource);
+    if (!renderA || !renderB) {
       console.error("Shader wallpapers require WebGL");
       onFirstDraw();
       return { dispose() {} };
     }
 
-    let program: WebGLProgram | null = null;
-    let buffer: WebGLBuffer | null = null;
-    let sizeLocation: WebGLUniformLocation | null = null;
-    let cameraLocation: WebGLUniformLocation | null = null;
-    let lost = false;
-    let disposed = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
+    const angleOf = (index: number) => TWO_PI * ((((index % PHASES) + PHASES) % PHASES) / PHASES);
 
-    const build = () => {
-      const vs = compileShader(
-        gl,
-        gl.VERTEX_SHADER,
-        `attribute vec2 a_pos;
-varying vec2 v_coords;
-void main() {
-  v_coords = a_pos * 0.5 + 0.5;
-  gl_Position = vec4(a_pos, 0.0, 1.0);
-}`,
-      );
-      // the fragment source declares its own precision when it wants highp; add a default otherwise
-      const withPrecision = /precision\s+(low|medium|high)p/.test(fragmentSource)
-        ? fragmentSource
-        : `precision highp float;\n${fragmentSource}`;
-      const fs = compileShader(gl, gl.FRAGMENT_SHADER, withPrecision);
-      if (!vs || !fs) {
-        return false;
-      }
-      program = gl.createProgram();
-      gl.attachShader(program, vs);
-      gl.attachShader(program, fs);
-      gl.linkProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        console.error("Shader wallpaper failed to link:", gl.getProgramInfoLog(program));
-        gl.deleteProgram(program);
-        program = null;
-        return false;
-      }
+    let stopped = false;
+    let currentAnim: Animation | null = null;
+    let visible = renderA;
+    let hidden = renderB;
+    let phase = 0;
 
-      buffer = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const position = gl.getAttribLocation(program, "a_pos");
-      gl.enableVertexAttribArray(position);
-      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-      sizeLocation = gl.getUniformLocation(program, "size");
-      cameraLocation = gl.getUniformLocation(program, "u_camera");
-      return true;
-    };
-
-    const draw = () => {
-      if (lost || disposed || !program) {
-        return;
-      }
-      // clientWidth/Height are the unscaled layout box: the monitor wrapper applies the DPI
-      // scale as a CSS transform, and the Enter animation adds another one, so
-      // getBoundingClientRect() would bake both into the backing store size.
-      const cssWidth = el.clientWidth;
-      const cssHeight = el.clientHeight;
-      if (cssWidth < 1 || cssHeight < 1) {
-        return;
-      }
-      const scale = resolveScale(cssWidth, cssHeight);
-      const width = Math.max(1, Math.round(cssWidth * scale));
-      const height = Math.max(1, Math.round(cssHeight * scale));
-      if (el.width !== width || el.height !== height) {
-        el.width = width;
-        el.height = height;
-      }
-      gl.viewport(0, 0, width, height);
-      gl.useProgram(program);
-      gl.uniform2f(sizeLocation, width, height);
-      gl.uniform2f(cameraLocation, 0, 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.flush();
-    };
-
-    const schedule = () => {
-      if (timer) {
-        clearTimeout(timer);
-      }
-      timer = setTimeout(() => {
-        timer = null;
-        draw();
-      }, RESIZE_DEBOUNCE_MS);
-    };
-
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      lost = true;
-    };
-
-    const onRestored = () => {
-      lost = false;
-      program = null;
-      buffer = null;
-      if (build()) {
-        requestAnimationFrame(() => draw());
-      }
-    };
-
-    el.addEventListener("webglcontextlost", onLost);
-    el.addEventListener("webglcontextrestored", onRestored);
-
-    const observer = new ResizeObserver(schedule);
-    observer.observe(el);
-
-    // The wallpaper container is `display: none` until the wallpaper reports `onLoad`, so the
-    // canvas has no layout box before that: report loaded first (which reveals the container),
-    // then render once layout exists. Later size changes go through the ResizeObserver.
+    elA.style.opacity = "1";
+    elB.style.opacity = "0";
+    renderA.draw(angleOf(0));
+    renderB.draw(angleOf(1));
     onFirstDraw();
-    if (build()) {
-      requestAnimationFrame(() => draw());
-    }
+
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        visible.draw(angleOf(phase));
+        hidden.draw(angleOf(phase + 1));
+      }, 150);
+    });
+    observer.observe(elA);
+
+    const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+    (async () => {
+      while (!stopped) {
+        if (isPaused()) {
+          await sleep(250);
+          continue;
+        }
+        // the hidden canvas already holds the next phase; fade it in over the compositor
+        const anim = hidden.el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: PHASE_MS,
+          easing: "linear",
+          fill: "forwards",
+        });
+        currentAnim = anim;
+        try {
+          await anim.finished;
+        } catch {
+          // cancelled by dispose()
+        }
+        currentAnim = null;
+        if (stopped) {
+          break;
+        }
+        hidden.el.style.opacity = "1";
+        anim.cancel();
+        visible.el.style.opacity = "0";
+        const swap = visible;
+        visible = hidden;
+        hidden = swap;
+        phase = (phase + 1) % PHASES;
+        hidden.draw(angleOf(phase + 1));
+      }
+    })();
 
     return {
       dispose() {
-        disposed = true;
-        if (timer) {
-          clearTimeout(timer);
-        }
+        stopped = true;
+        currentAnim?.cancel();
         observer.disconnect();
-        el.removeEventListener("webglcontextlost", onLost);
-        el.removeEventListener("webglcontextrestored", onRestored);
-        if (program) {
-          gl.deleteProgram(program);
-        }
-        if (buffer) {
-          gl.deleteBuffer(buffer);
-        }
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        clearTimeout(resizeTimer);
+        renderA.dispose();
+        renderB.dispose();
       },
     };
   }
 </script>
 
 {#if !yielded}
-  <canvas
-    bind:this={canvas}
-    id={definition.id}
-    class="wallpaper"
-    style={getWallpaperStyles(config)}
-  ></canvas>
+  <canvas bind:this={canvasA} id={definition.id} class="wallpaper" style={getWallpaperStyles(config)}></canvas>
+  <canvas bind:this={canvasB} class="wallpaper" style={getWallpaperStyles(config)}></canvas>
 {/if}
 
 <style>
   .wallpaper {
     position: absolute;
-    /* 6% overscan on every side so the drift never uncovers an edge */
-    inset: -6%;
+    inset: 0;
     display: block;
-    width: 112%;
-    height: 112%;
-    will-change: transform;
+    width: 100%;
+    height: 100%;
+    will-change: opacity;
   }
 </style>
