@@ -45,7 +45,10 @@
   /** The bridge may connect after LaptopedWM opened its canvas: ask for the current state. */
   async function refreshBackground() {
     try {
-      const status = await invoke(SeelenCommand.LaptopedWmSendCommand, { command: "status" });
+      const status = await invoke(SeelenCommand.LaptopedWmSendCommand, {
+        command: "status",
+        payload: null,
+      });
       wmBackgroundId = backgroundIdOf(status);
     } catch {
       wmBackgroundId = null;
