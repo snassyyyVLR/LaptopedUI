@@ -129,42 +129,34 @@ value in overlay mode (no permanent system changes).
 
 Releases:
 
-- v2.9.0-laptoped.4 (current):
-  - Animated shader wallpapers: both shaders gained a `Uniform float u_time` flow term (2*PI-periodic, u_time=0 is the
-    original static field); the shell bakes 10 phases once per resize and crossfades them with compositor-only opacity
-    animations (5 s per phase, 50 s loop, one bake per phase, no rAF, no per-frame shader). Frozen while the wallpaper
-    is paused (Seelen performance mode / coverage threshold); the React settings preview stays static.
-  - Single-owner handshake with LaptopedWM's always-open desktop canvas: the shell queries `status` on bridge connect
-    (and on mount), yields the matching shader completely while LaptopedWM reports it as `background.id` (no WebGL, no
-    bake), and resumes on `desktop.background` null / `overview.closed` / disconnect.
-  - Persistent overview (`overview.opened` with `persistent: true`) no longer hides the toolbar; toolbar resets overview
-    state on `window.focused` and on bridge disconnect.
-  - Multi-monitor groundwork: `PhysicalMonitor.device_name` (`\\.\DISPLAY1`) exposed to the UI; the dock reports
-    `set-dock-rect` per monitor (physical px, `rect: null` when autohide/hidden); the OSD appears on the focused
-    window's monitor; every widget surface raises to topmost on show (settings/dialogs/menus open above the canvas).
-  - OSD below the top bar, raised to topmost, touchpad chip.
-- v2.9.0-laptoped.3: OSD position/topmost/touchpad chip, toolbar overview-state safety.
+- v2.9.0-laptoped.5 (current): GPU-optimized shaders — the dynamic-octave loops were replaced by fixed unrolled
+  `fbm2`/`fbm3`/`fbm5`/`turb4` (constant iteration lets compilers fold rotation, scales and weights; normalisation is a
+  multiply by reciprocal), `abs(noise * 2 - 1)` in turbulence and `band^11` computed with four multiplies instead of
+  `pow()`. Flow amplitude raised again (0.5, breathing warp) with 16 phases x 3 s in the shell. Shader debug logging
+  removed. LaptopedWM 1.12.1 ported the same optimisations to its HLSL canvas background (the active renderer in
+  always-open desktop mode) and spreads phase pre-bakes to one chunk per frame, freezing on battery saver / covered
+  window.
+- v2.9.0-laptoped.4: animated shaders (phase bakes), desktop.background single-owner handshake, persistent overview
+  keeps the toolbar, multi-monitor groundwork (device names, dock set-dock-rect, OSD on focused monitor, surfaces raise
+  on show).
+- v2.9.0-laptoped.3: OSD position/topmost/touchpad, toolbar overview-state safety.
 - v2.9.0-laptoped.2: shader wallpapers render, lock-key OSD deploys.
 - v2.9.0-laptoped.1: first release.
 
 Verified:
 
-- `libs/core` bindings regenerate (111 tests pass), `npm run type-check` (0 errors), `cargo check`, `npm run build:ui`.
-- `npx tauri build` produces the NSIS installer (built with `CARGO_PROFILE_RELEASE_LTO=false`,
-  `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16` and the `sluhk` hook DLL built with `cargo build --release -p sluhk`).
-- Installed release builds launch on Windows 11 (10.0.26200) past the integrity check (unsigned-build placeholder
-  signature: minisign check skipped, SHA256SUMS still verified).
-- Shell owns the shader (LaptopedWM stopped): desktop shows the flowing Rose Quartz field; two screen captures 6 s apart
-  differ (phase crossfade running). LaptopedWM running with `background.id` = rose-quartz: the shell's wallpaper layer
-  goes black/empty (yielded), so the shader is drawn once.
+- `npm run type-check` (0 errors), `oxlint` 0 errors, `cargo check`, `npm run build:ui`; `npx tauri build` produces the
+  NSIS installer (`CARGO_PROFILE_RELEASE_LTO=false`, `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16`, `sluhk` built with `cargo
+  build --release -p sluhk`); installed builds pass the integrity check (unsigned placeholder signature: minisign
+  skipped, SHA256SUMS verified).
+- Optimized GLSL compiles and renders on the desktop (rose quartz visible with the shell as owner).
+- Desktop-mode animation is owned by LaptopedWM (the shell yields via `desktop.background`); the shell's own animation
+  (when LaptopedWM is absent) is implemented as 16 baked phases crossfaded over 48 s.
 
 Not verified yet / pending:
 
-- Visual check of dock hiding during a non-persistent `overview.opened`.
-- Touchpad chip follows the Windows precision-touchpad state; a vendor-only Fn touchpad key would need another source.
-- Multi-monitor run on real hardware (device names, per-monitor OSD/dock-rect are implemented; only single-monitor
-  tested).
-- LaptopedWM mirroring the animated shader flow in its canvas (contract sent to the WM agent).
-- Shell-replacement mode (roadmap above).
-- `snassyyyVLR/LaptopedUI-standalone` (old non-fork repo) could not be deleted: the stored GitHub credential lacks the
-  `delete_repo` scope.
+- Shell-owned animation loop: the phase crossfade was observed moving once but was not confirmed stable across longer
+  runs (user deprioritised; desktop mode on LaptopedWM is the intended animation path).
+- Multi-monitor on real hardware (only single-monitor tested here); vendor-only Fn touchpad keys; dock hiding during a
+  non-persistent overview; shell-replacement mode (roadmap).
+- `snassyyyVLR/LaptopedUI-standalone` (old non-fork repo) could not be deleted (needs `delete_repo` scope).
