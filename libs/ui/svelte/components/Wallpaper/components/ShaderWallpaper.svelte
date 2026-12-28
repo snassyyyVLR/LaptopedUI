@@ -67,6 +67,35 @@
 
   const yielded = $derived(wmBackgroundId === definition.id);
 
+  // Slow drift via the Web Animations API (compositor-only transform over the baked canvas,
+  // same cost class as a CSS animation). Not a CSS animation on purpose: Seelen's performance
+  // styles disable CSS animations when the system reports reduced motion. Wall-clock phase keeps
+  // pause/resume continuous.
+  const DRIFT_MS = 48000;
+  const DRIFT_KEYFRAMES: Keyframe[] = [
+    { transform: "translate3d(-1.1%, -0.7%, 0) scale(1)" },
+    { transform: "translate3d(1.1%, 0.7%, 0) scale(1.03)" },
+  ];
+
+  $effect(() => {
+    const el = canvas;
+    const frozen = !!paused;
+    if (!el || yielded) {
+      return;
+    }
+    const animation = el.animate(DRIFT_KEYFRAMES, {
+      duration: DRIFT_MS,
+      direction: "alternate",
+      iterations: Infinity,
+      easing: "ease-in-out",
+    });
+    animation.currentTime = Date.now();
+    if (frozen) {
+      animation.pause();
+    }
+    return () => animation.cancel();
+  });
+
   $effect(() => {
     if (yielded) {
       onLoad?.();
@@ -264,7 +293,6 @@ void main() {
     bind:this={canvas}
     id={definition.id}
     class="wallpaper"
-    class:paused={!!paused}
     style={getWallpaperStyles(config)}
   ></canvas>
 {/if}
@@ -278,19 +306,5 @@ void main() {
     width: 106%;
     height: 106%;
     will-change: transform;
-    animation: drift 48s ease-in-out infinite alternate;
-  }
-
-  .wallpaper.paused {
-    animation-play-state: paused;
-  }
-
-  @keyframes drift {
-    from {
-      transform: translate3d(-1.1%, -0.7%, 0) scale(1);
-    }
-    to {
-      transform: translate3d(1.1%, 0.7%, 0) scale(1.03);
-    }
   }
 </style>
