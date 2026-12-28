@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SeelenEvent, subscribe } from "@seelen-ui/lib";
+  import { invoke, SeelenCommand, SeelenEvent, subscribe } from "@seelen-ui/lib";
   import type { DefinedWallProps } from "../types";
   import { getWallpaperStyles } from "../utils";
 
@@ -42,11 +42,25 @@
     }
   });
 
+  /** The bridge may connect after LaptopedWM opened its canvas: ask for the current state. */
+  async function refreshBackground() {
+    try {
+      const status = await invoke(SeelenCommand.LaptopedWmSendCommand, { command: "status" });
+      wmBackgroundId = backgroundIdOf(status);
+    } catch {
+      wmBackgroundId = null;
+    }
+  }
+
   subscribe(SeelenEvent.LaptopedWmStatusChanged, ({ payload }) => {
-    if (!payload.connected) {
+    if (payload.connected) {
+      void refreshBackground();
+    } else {
       wmBackgroundId = null;
     }
   });
+
+  void refreshBackground();
 
   const yielded = $derived(wmBackgroundId === definition.id);
 
@@ -274,15 +288,6 @@ void main() {
     }
     to {
       transform: translate3d(1.1%, 0.7%, 0) scale(1.03);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .wallpaper {
-      animation: none;
-      inset: 0;
-      width: 100%;
-      height: 100%;
     }
   }
 </style>
