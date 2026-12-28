@@ -129,11 +129,21 @@ value in overlay mode (no permanent system changes).
 
 Releases:
 
-- v2.9.0-laptoped.3 (current): OSD polish + toolbar safety — the lock-key OSD window now sits below the top bar (56 px
-  physical offset), is raised to the topmost stack on every reveal (above apps and the LaptopedWM overview) and also
-  reports touchpad on/off (`HKCU\Software\Microsoft\Windows\CurrentVersion\PrecisionTouchpad\Status\Enabled`); the
-  toolbar resets its overview-open state on `window.focused` or bridge disconnect so a lost `overview.closed`
-  (LaptopedWM restart/crash while the overview is open) can no longer leave it hidden.
+- v2.9.0-laptoped.4 (current):
+  - Animated shader wallpapers: both shaders gained a `Uniform float u_time` flow term (2*PI-periodic, u_time=0 is the
+    original static field); the shell bakes 10 phases once per resize and crossfades them with compositor-only opacity
+    animations (5 s per phase, 50 s loop, one bake per phase, no rAF, no per-frame shader). Frozen while the wallpaper
+    is paused (Seelen performance mode / coverage threshold); the React settings preview stays static.
+  - Single-owner handshake with LaptopedWM's always-open desktop canvas: the shell queries `status` on bridge connect
+    (and on mount), yields the matching shader completely while LaptopedWM reports it as `background.id` (no WebGL, no
+    bake), and resumes on `desktop.background` null / `overview.closed` / disconnect.
+  - Persistent overview (`overview.opened` with `persistent: true`) no longer hides the toolbar; toolbar resets overview
+    state on `window.focused` and on bridge disconnect.
+  - Multi-monitor groundwork: `PhysicalMonitor.device_name` (`\\.\DISPLAY1`) exposed to the UI; the dock reports
+    `set-dock-rect` per monitor (physical px, `rect: null` when autohide/hidden); the OSD appears on the focused
+    window's monitor; every widget surface raises to topmost on show (settings/dialogs/menus open above the canvas).
+  - OSD below the top bar, raised to topmost, touchpad chip.
+- v2.9.0-laptoped.3: OSD position/topmost/touchpad chip, toolbar overview-state safety.
 - v2.9.0-laptoped.2: shader wallpapers render, lock-key OSD deploys.
 - v2.9.0-laptoped.1: first release.
 
@@ -143,20 +153,18 @@ Verified:
 - `npx tauri build` produces the NSIS installer (built with `CARGO_PROFILE_RELEASE_LTO=false`,
   `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16` and the `sluhk` hook DLL built with `cargo build --release -p sluhk`).
 - Installed release builds launch on Windows 11 (10.0.26200) past the integrity check (unsigned-build placeholder
-  signature: minisign check skipped, SHA256SUMS still verified); widgets and tray load; log at
-  `%LOCALAPPDATA%\com.seelen.seelen-ui\logs\LaptopedUI.log`.
-- Shader wallpaper renders in the wallpaper-manager layer; OSD shows CAPS/NUM/SCRL chips below the top bar and above
-  apps and the LaptopedWM overview; TOUCHPAD OFF/ON chip follows the precision-touchpad state.
-- LaptopedWM control pipe (dev builds 1.10.x): handshake, cycle-overview/close-overview, subscribe events and shell
-  routing verified; the shell bridge auto-connects at startup and reconnects after LaptopedWM restarts.
+  signature: minisign check skipped, SHA256SUMS still verified).
+- Shell owns the shader (LaptopedWM stopped): desktop shows the flowing Rose Quartz field; two screen captures 6 s apart
+  differ (phase crossfade running). LaptopedWM running with `background.id` = rose-quartz: the shell's wallpaper layer
+  goes black/empty (yielded), so the shader is drawn once.
 
 Not verified yet / pending:
 
-- Visual check of dock hiding during `overview.opened`.
-- Frontend `set-dock-rect` reporting (the toolbar keeps using Seelen's own AppBar registration).
-- Touchpad chip follows the Windows precision-touchpad state; a laptop whose Fn touchpad key bypasses Windows (vendor EC
-  only) would need a vendor-specific source.
+- Visual check of dock hiding during a non-persistent `overview.opened`.
+- Touchpad chip follows the Windows precision-touchpad state; a vendor-only Fn touchpad key would need another source.
+- Multi-monitor run on real hardware (device names, per-monitor OSD/dock-rect are implemented; only single-monitor
+  tested).
+- LaptopedWM mirroring the animated shader flow in its canvas (contract sent to the WM agent).
 - Shell-replacement mode (roadmap above).
-- LaptopedWM canvas using the shader wallpapers as its infinite background (WM-side, contract delivered).
 - `snassyyyVLR/LaptopedUI-standalone` (old non-fork repo) could not be deleted: the stored GitHub credential lacks the
   `delete_repo` scope.
