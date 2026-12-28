@@ -11,8 +11,8 @@
   // animation (compositor-only, no per-frame shader work, no rAF). While one canvas is fading
   // in the other one is re-baked with the following phase. Keep the two shader files
   // (laptoped-midnight-violet, laptoped-rose-quartz) in sync with these constants.
-  const PHASES = 10;
-  const PHASE_MS = 5000; // 50 s loop, one bake every 5 s
+  const PHASES = 16;
+  const PHASE_MS = 3000; // 48 s loop, one bake every 3 s
   // the bake is rendered at native-ish resolution, but capped to avoid huge backing stores
   // (VRAM) on multi-monitor / high-DPI setups
   const MAX_PIXELS = 3840 * 2160;

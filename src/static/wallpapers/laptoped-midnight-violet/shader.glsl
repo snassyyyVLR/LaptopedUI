@@ -109,20 +109,20 @@ void main() {
 
     // slow flow: a small periodic offset (pure function of u_time, loops every 2*PI) makes the
     // marble pour morph and creep; u_time = 0 is the original static field
-    vec2 flow = vec2(cos(u_time), sin(u_time)) * 0.25;
+    vec2 flow = vec2(cos(u_time), sin(u_time)) * 0.5;
 
     // big soft field: some regions inky, others milky
-    float density = fbm(p * 0.16 + 3.71 + flow * 0.35, 2);
+    float density = fbm(p * 0.16 + 3.71 + flow * 0.5, 2);
 
-    // pour swirl
+    // pour swirl, with a gentle breathing of the warp strength
     float wx = fbm(p + vec2(1.7, 9.2) + flow, 3);
     float wy = fbm(p + vec2(8.3, 2.8) + flow.yx, 3);
-    vec2 q = p + vec2(wx, wy) * WARP;
+    vec2 q = p + vec2(wx, wy) * (WARP * (1.0 + 0.3 * sin(u_time)));
 
     // stretched along the pour direction: streaks, not closed rings
     q *= vec2(1.0 + STREAK, 1.0 - STREAK * 0.55);
 
-    float body = fbm(q + 4.6 + flow * 0.55, OCT_BODY);
+    float body = fbm(q + 4.6 + flow, OCT_BODY);
     float fil  = turb(q * FIL_SCALE + 11.0, OCT_FIL);
     float thread = smoothstep(0.21, 0.02, fil); // thin lines along its creases
 
